@@ -60,6 +60,7 @@ export function MapWorkspacePage({ counts }: MapWorkspacePageProps) {
   const formMode = useBusinessStore((state) => state.formMode);
   const editingBusinessId = useBusinessStore((state) => state.editingBusinessId);
   const isPickingLocation = useBusinessStore((state) => state.isPickingLocation);
+  const draftLocation = useBusinessStore((state) => state.draftLocation);
 
   const selectBusiness = useBusinessStore((state) => state.selectBusiness);
   const openCreateForm = useBusinessStore((state) => state.openCreateForm);
@@ -174,6 +175,10 @@ export function MapWorkspacePage({ counts }: MapWorkspacePageProps) {
     );
   };
 
+  const handleQuickAddAtLocation = (lat: number, lng: number) => {
+    openCreateForm({ lat, lng, source: 'manual' });
+  };
+
   const handleSelectSearchBusiness = (business: Business) => {
     selectBusiness(business.id);
     requestViewportCenter(
@@ -211,6 +216,11 @@ export function MapWorkspacePage({ counts }: MapWorkspacePageProps) {
           controllerRef={mapControllerRef}
           businesses={visibleOnMapBusinesses}
           selectedBusinessId={selectedBusinessId}
+          draftLocation={
+            formMode === 'create' && draftLocation
+              ? { lat: draftLocation.lat, lng: draftLocation.lng }
+              : null
+          }
           activeTrack={activeTrack}
           viewingTrack={viewingTrack}
           showCoverageOverlay={showCoverageOverlay}
@@ -221,6 +231,7 @@ export function MapWorkspacePage({ counts }: MapWorkspacePageProps) {
           onSelectBusiness={selectBusiness}
           onSelectSector={setSelectedSectorId}
           onPickMapLocation={confirmLocationPick}
+          onQuickAddAtLocation={handleQuickAddAtLocation}
         />
 
         {!isPickingLocation && (

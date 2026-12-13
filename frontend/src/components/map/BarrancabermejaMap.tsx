@@ -22,6 +22,7 @@ interface BarrancabermejaMapProps {
   controllerRef: RefObject<MapControllerHandle | null>;
   businesses: Business[];
   selectedBusinessId: string | null;
+  draftLocation: Coordinates | null;
   activeTrack: Track | null;
   viewingTrack: Track | null;
   showCoverageOverlay: boolean;
@@ -32,6 +33,7 @@ interface BarrancabermejaMapProps {
   onSelectBusiness: (businessId: string) => void;
   onSelectSector: (sectorId: string) => void;
   onPickMapLocation: (lat: number, lng: number) => void;
+  onQuickAddAtLocation: (lat: number, lng: number) => void;
 }
 
 const COVERAGE_STYLES: Record<
@@ -144,10 +146,26 @@ function createBusinessMarkerIcon(
   });
 }
 
+const DRAFT_PIN_ICON = L.divIcon({
+  className: 'draft-business-marker-wrapper',
+  html: `
+    <svg width="34" height="38" viewBox="0 0 32 36" fill="none" xmlns="http://www.w3.org/2000/svg" style="filter: drop-shadow(0 3px 6px rgba(0,100,217,0.38));">
+      <circle cx="16" cy="13.5" r="14" fill="#0064D9" opacity="0.2" />
+      <path d="M16 2C9.65 2 4.5 7.15 4.5 13.5C4.5 21.4 16 33.5 16 33.5C16 33.5 27.5 21.4 27.5 13.5C27.5 7.15 22.35 2 16 2Z" fill="#0064D9" stroke="#ffffff" stroke-width="2.2"/>
+      <line x1="16" y1="9.2" x2="16" y2="17.8" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/>
+      <line x1="11.7" y1="13.5" x2="20.3" y2="13.5" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/>
+    </svg>
+  `,
+  iconSize: [34, 38],
+  iconAnchor: [17, 36],
+  tooltipAnchor: [0, -32],
+});
+
 export function BarrancabermejaMap({
   controllerRef,
   businesses,
   selectedBusinessId,
+  draftLocation,
   activeTrack,
   viewingTrack,
   showCoverageOverlay,
@@ -158,6 +176,7 @@ export function BarrancabermejaMap({
   onSelectBusiness,
   onSelectSector,
   onPickMapLocation,
+  onQuickAddAtLocation,
 }: BarrancabermejaMapProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<L.Map | null>(null);
@@ -166,6 +185,7 @@ export function BarrancabermejaMap({
   const trackLayerRef = useRef<L.LayerGroup | null>(null);
   const userLocationLayerRef = useRef<L.LayerGroup | null>(null);
   const geoDataLayerRef = useRef<L.LayerGroup | null>(null);
+  const draftPinLayerRef = useRef<L.LayerGroup | null>(null);
   const lastFittedTrackIdRef = useRef<string | null>(null);
   const lastFittedSectorIdRef = useRef<string | null>(null);
 
@@ -183,12 +203,14 @@ export function BarrancabermejaMap({
       center: [BARRANCABERMEJA_CENTER.lat, BARRANCABERMEJA_CENTER.lng],
       zoom: BARRANCABERMEJA_DEFAULT_ZOOM,
       zoomControl: false,
+      doubleClickZoom: false,
       attributionControl: true,
     });
 
     const coverageLayer = L.layerGroup().addTo(map);
     const trackLayer = L.layerGroup().addTo(map);
     const geoDataLayer = L.layerGroup().addTo(map);
+    const draftPinLayer = L.layerGroup().addTo(map);
     const userLocationLayer = L.layerGroup().addTo(map);
 
     L.control
@@ -203,6 +225,7 @@ export function BarrancabermejaMap({
     coverageLayerRef.current = coverageLayer;
     trackLayerRef.current = trackLayer;
     geoDataLayerRef.current = geoDataLayer;
+    draftPinLayerRef.current = draftPinLayer;
     userLocationLayerRef.current = userLocationLayer;
     controllerRef.current = {
       zoomIn: () => map.zoomIn(),
@@ -229,6 +252,7 @@ export function BarrancabermejaMap({
       trackLayerRef.current = null;
       userLocationLayerRef.current = null;
       geoDataLayerRef.current = null;
+      draftPinLayerRef.current = null;
       map.remove();
       mapRef.current = null;
     };
@@ -281,7 +305,7 @@ export function BarrancabermejaMap({
       ];
 
       const rect = L.rectangle(bounds, {
-        color: isSelected ? '#0F4C5C' : style.sectorColor,
+        color: isSelected ? '#0064D9' : style.sectorColor,
         weight: isSelected ? 2.5 : 1.5,
         dashArray: isSelected ? undefined : style.sectorDash,
         fillColor: style.sectorColor,
@@ -289,9 +313,9 @@ export function BarrancabermejaMap({
       });
 
       rect.bindTooltip(
-        `<div style="font-size:12px;font-weight:600;color:#1C1F22">${escapeHtml(summary.sector.name)}</div>
-         <div style="font-size:11px;color:#5A626A;margin-top:2px">${style.label} · ${summary.coveragePercent}%</div>
-         <div style="font-size:11px;color:#5A626A">${formatDistance(summary.distanceMeters)} · ${summary.businessIds.length} establecimiento(s)</div>`,
+        `<div style="font-size:12px;font-weight:600;color:#1D2D3E">${escapeHtml(summary.sector.name)}</div>
+         <div style="font-size:11px;color:#556B82;margin-top:2px">${style.label} · ${summary.coveragePercent}%</div>
+         <div style="font-size:11px;color:#556B82">${formatDistance(summary.distanceMeters)} · ${summary.businessIds.length} establecimiento(s)</div>`,
         { sticky: true, opacity: 0.98 },
       );
 
@@ -334,8 +358,8 @@ export function BarrancabermejaMap({
         interactive: true,
       })
         .bindTooltip(
-          `<div style="font-size:11px;font-weight:600;color:#1C1F22">Cuadrante · ${style.label}</div>
-           <div style="font-size:11px;color:#5A626A">${cell.validPoints} pts GPS · ${formatDistance(cell.distanceMeters)}</div>`,
+          `<div style="font-size:11px;font-weight:600;color:#1D2D3E">Cuadrante · ${style.label}</div>
+           <div style="font-size:11px;color:#556B82">${cell.validPoints} pts GPS · ${formatDistance(cell.distanceMeters)}</div>`,
           { sticky: true },
         )
         .addTo(layer);
@@ -494,6 +518,60 @@ export function BarrancabermejaMap({
       marker.addTo(layer);
     }
   }, [businesses, selectedBusinessId, isPickingLocation, onSelectBusiness]);
+
+  // Doble clic / doble toque rápido en el mapa para registrar un establecimiento en esa coordenada
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) {
+      return;
+    }
+
+    const handleDoubleClick = (event: L.LeafletMouseEvent) => {
+      if (isPickingLocation) {
+        return;
+      }
+
+      const target = event.originalEvent?.target as HTMLElement | null;
+      if (target?.closest('.business-marker-wrapper')) {
+        return;
+      }
+
+      onQuickAddAtLocation(
+        Number(event.latlng.lat.toFixed(6)),
+        Number(event.latlng.lng.toFixed(6)),
+      );
+    };
+
+    map.on('dblclick', handleDoubleClick);
+    return () => {
+      map.off('dblclick', handleDoubleClick);
+    };
+  }, [isPickingLocation, onQuickAddAtLocation]);
+
+  // Marcador temporal del punto fijado al crear un establecimiento
+  useEffect(() => {
+    const layer = draftPinLayerRef.current;
+    if (!layer) {
+      return;
+    }
+
+    layer.clearLayers();
+    if (!draftLocation) {
+      return;
+    }
+
+    L.marker([draftLocation.lat, draftLocation.lng], {
+      icon: DRAFT_PIN_ICON,
+      zIndexOffset: 950,
+      interactive: false,
+    })
+      .bindTooltip(
+        `<div style="font-size:11px;font-weight:600;color:#0064D9">Nuevo establecimiento</div>
+         <div style="font-size:10px;font-family:monospace;color:#556B82">${draftLocation.lat.toFixed(5)}, ${draftLocation.lng.toFixed(5)}</div>`,
+        { direction: 'top', permanent: false },
+      )
+      .addTo(layer);
+  }, [draftLocation]);
 
   // Selección manual de punto en el mapa
   useEffect(() => {
