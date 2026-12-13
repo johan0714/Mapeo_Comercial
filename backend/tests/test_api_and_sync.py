@@ -322,3 +322,14 @@ def test_security_headers_and_production_guard(client, monkeypatch):
     monkeypatch.delenv("DATABASE_URL", raising=False)
     with pytest.raises(RuntimeError):
         create_app("production")
+
+
+def test_normalize_aiven_mysql_ssl_url():
+    from app.config import normalize_database_url
+
+    url, opts = normalize_database_url(
+        "mysql://avnadmin:secret@mysql-demo.aivencloud.com:24156/defaultdb?ssl-mode=REQUIRED"
+    )
+    assert url == "mysql+pymysql://avnadmin:secret@mysql-demo.aivencloud.com:24156/defaultdb?charset=utf8mb4"
+    assert "connect_args" in opts
+    assert "ssl" in opts["connect_args"]
