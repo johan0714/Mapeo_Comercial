@@ -1,16 +1,15 @@
 # Blueprint oficial de Render para Mapa Comercial de Repuestos para Motos
-# Despliega Backend Flask (HTTPS + Gunicorn + Alembic) y Frontend React (Static Site HTTPS)
-# IMPORTANTE: Definir secretos (DATABASE_URL, SECRET_KEY, API_AUTH_TOKEN) en Render Dashboard.
+# Despliega Frontend React (Static Site HTTPS gratis) y Backend Flask (Web Service HTTPS + Gunicorn)
+# IMPORTANTE: Definir secretos (DATABASE_URL, API_AUTH_TOKEN, CORS_ORIGINS) en Render Dashboard.
 
 services:
   - type: web
     name: mapa-moto-api
     runtime: python
     rootDir: backend
-    plan: starter
+    plan: free
     buildCommand: pip install -r requirements.txt
-    preDeployCommand: flask --app run:app db upgrade
-    startCommand: gunicorn --bind 0.0.0.0:$PORT --workers 2 --threads 4 --timeout 60 run:app
+    startCommand: flask --app run:app db upgrade && gunicorn --bind 0.0.0.0:$PORT --workers 2 --threads 4 --timeout 60 run:app
     healthCheckPath: /api/v1/health
     envVars:
       - key: FLASK_ENV
@@ -41,6 +40,8 @@ services:
         source: /*
         destination: /index.html
     envVars:
+      - key: NODE_VERSION
+        value: 22.14.0
       - key: VITE_API_BASE_URL
         sync: false
       - key: VITE_API_AUTH_TOKEN
