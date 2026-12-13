@@ -47,26 +47,26 @@ const COVERAGE_STYLES: Record<
 > = {
   explored: {
     label: 'Explorado',
-    sectorColor: '#059669',
-    sectorFillOpacity: 0.14,
-    cellColor: '#10b981',
-    cellFillOpacity: 0.4,
+    sectorColor: '#0D7A5F',
+    sectorFillOpacity: 0.12,
+    cellColor: '#0D7A5F',
+    cellFillOpacity: 0.34,
   },
   partial: {
     label: 'Parcialmente explorado',
-    sectorColor: '#d97706',
-    sectorFillOpacity: 0.11,
-    sectorDash: '6 4',
-    cellColor: '#f59e0b',
-    cellFillOpacity: 0.3,
+    sectorColor: '#B45309',
+    sectorFillOpacity: 0.09,
+    sectorDash: '5 4',
+    cellColor: '#B45309',
+    cellFillOpacity: 0.24,
   },
   pending: {
     label: 'Pendiente por explorar',
-    sectorColor: '#64748b',
-    sectorFillOpacity: 0.08,
-    sectorDash: '4 6',
-    cellColor: '#94a3b8',
-    cellFillOpacity: 0.15,
+    sectorColor: '#6C757D',
+    sectorFillOpacity: 0.06,
+    sectorDash: '3 5',
+    cellColor: '#868E96',
+    cellFillOpacity: 0.14,
   },
 };
 
@@ -78,8 +78,8 @@ const USER_LOCATION_ICON = L.divIcon({
       <span class="user-location-dot"></span>
     </div>
   `,
-  iconSize: [20, 20],
-  iconAnchor: [10, 10],
+  iconSize: [18, 18],
+  iconAnchor: [9, 9],
 });
 
 function escapeHtml(raw: string): string {
@@ -91,19 +91,51 @@ function escapeHtml(raw: string): string {
     .replaceAll("'", '&#39;');
 }
 
-function createBusinessMarkerIcon(colorHex: string, isSelected: boolean): L.DivIcon {
-  const size = isSelected ? 38 : 32;
+/**
+ * Símbolo interno minimalista por categoría comercial dentro del marcador.
+ */
+function getCategoryGlyphSvg(category: string): string {
+  const lower = category.toLowerCase();
+  if (lower.includes('taller')) {
+    return '<path d="M13 10.5L19 16.5M19 10.5L13 16.5" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>';
+  }
+  if (lower.includes('llanta') || lower.includes('freno')) {
+    return '<circle cx="16" cy="13.5" r="4.2" stroke="#ffffff" stroke-width="1.8" fill="none"/><circle cx="16" cy="13.5" r="1.4" fill="#ffffff"/>';
+  }
+  if (lower.includes('lubricante') || lower.includes('filtro')) {
+    return '<path d="M16 9.5C16 9.5 12.6 13.2 12.6 15.1C12.6 17 14.1 18.2 16 18.2C17.9 18.2 19.4 17 19.4 15.1C19.4 13.2 16 9.5 16 9.5Z" fill="#ffffff"/>';
+  }
+  if (lower.includes('eléctrico') || lower.includes('electrico')) {
+    return '<polygon points="16.8,9.2 12.8,14.2 15.8,14.2 15.2,18.2 19.2,13.2 16.2,13.2" fill="#ffffff"/>';
+  }
+  if (lower.includes('mayorista') || lower.includes('distribuidor')) {
+    return '<rect x="12.5" y="10.2" width="7" height="6.6" rx="1" stroke="#ffffff" stroke-width="1.7" fill="none"/><line x1="12.5" y1="13" x2="19.5" y2="13" stroke="#ffffff" stroke-width="1.4"/>';
+  }
+  if (lower.includes('accesorio') || lower.includes('casco')) {
+    return '<path d="M12.2 15.2A3.8 3.8 0 0 1 19.8 15.2V16.6H12.2V15.2Z" fill="#ffffff"/>';
+  }
+  // Repuestos generales / Otro: tuerca hexagonal geométrica
+  return '<polygon points="16,9.8 19.2,11.6 19.2,15.4 16,17.2 12.8,15.4 12.8,11.6" stroke="#ffffff" stroke-width="1.7" fill="none"/><circle cx="16" cy="13.5" r="1.4" fill="#ffffff"/>';
+}
+
+function createBusinessMarkerIcon(
+  colorHex: string,
+  category: string,
+  isSelected: boolean,
+): L.DivIcon {
+  const size = isSelected ? 36 : 30;
   const ring = isSelected
-    ? `<circle cx="16" cy="14" r="13" fill="none" stroke="#0f172a" stroke-width="2.2" opacity="0.28" />`
+    ? `<circle cx="16" cy="13.5" r="13.5" fill="${colorHex}" opacity="0.18" />`
     : '';
+  const glyph = getCategoryGlyphSvg(category);
 
   return L.divIcon({
     className: 'business-marker-wrapper',
     html: `
-      <svg width="${size}" height="${size}" viewBox="0 0 32 36" fill="none" xmlns="http://www.w3.org/2000/svg" style="filter: drop-shadow(0 3px 5px rgba(15,23,42,0.32));">
+      <svg width="${size}" height="${size}" viewBox="0 0 32 36" fill="none" xmlns="http://www.w3.org/2000/svg" style="filter: drop-shadow(0 2px 4px rgba(28,31,34,0.24));">
         ${ring}
-        <path d="M16 2C9.373 2 4 7.373 4 14C4 22.25 16 34 16 34C16 34 28 22.25 28 14C28 7.373 22.627 2 16 2Z" fill="${colorHex}" stroke="#ffffff" stroke-width="2.2"/>
-        <circle cx="16" cy="14" r="5" fill="#ffffff"/>
+        <path d="M16 2C9.65 2 4.5 7.15 4.5 13.5C4.5 21.4 16 33.5 16 33.5C16 33.5 27.5 21.4 27.5 13.5C27.5 7.15 22.35 2 16 2Z" fill="${colorHex}" stroke="#ffffff" stroke-width="2"/>
+        ${glyph}
       </svg>
     `,
     iconSize: [size, size],
@@ -141,7 +173,6 @@ export function BarrancabermejaMap({
   const userLocation = useMapUiStore((state) => state.userLocation);
   const viewportRequest = useMapUiStore((state) => state.viewportRequest);
 
-  // Inicializa el mapa Leaflet una sola vez y separa la capa base de las capas geográficas
   useEffect(() => {
     const container = containerRef.current;
     if (!container) {
@@ -163,7 +194,7 @@ export function BarrancabermejaMap({
     L.control
       .scale({
         imperial: false,
-        maxWidth: 110,
+        maxWidth: 100,
         position: 'bottomleft',
       })
       .addTo(map);
@@ -203,7 +234,30 @@ export function BarrancabermejaMap({
     };
   }, [controllerRef]);
 
-  // Capa configurable de cobertura de sectores, cuadrantes de calles y recorridos filtrados
+  // Capa base separada de datos geográficos
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) {
+      return;
+    }
+
+    if (tileLayerRef.current) {
+      tileLayerRef.current.remove();
+      tileLayerRef.current = null;
+    }
+
+    const provider = getTileProviderById(activeTileProviderId);
+    const tileLayer = L.tileLayer(provider.urlTemplate, {
+      attribution: provider.attribution,
+      minZoom: provider.minZoom,
+      maxZoom: provider.maxZoom,
+    });
+
+    tileLayer.addTo(map);
+    tileLayerRef.current = tileLayer;
+  }, [activeTileProviderId]);
+
+  // Capa de cobertura territorial
   useEffect(() => {
     const layer = coverageLayerRef.current;
     const map = mapRef.current;
@@ -218,7 +272,6 @@ export function BarrancabermejaMap({
       return;
     }
 
-    // 1. Sectores urbanos de Barrancabermeja
     for (const summary of coverageReport.sectors) {
       const style = COVERAGE_STYLES[summary.level];
       const isSelected = summary.sector.id === selectedSectorId;
@@ -228,18 +281,18 @@ export function BarrancabermejaMap({
       ];
 
       const rect = L.rectangle(bounds, {
-        color: isSelected ? '#0f172a' : style.sectorColor,
-        weight: isSelected ? 3 : 1.8,
+        color: isSelected ? '#0F4C5C' : style.sectorColor,
+        weight: isSelected ? 2.5 : 1.5,
         dashArray: isSelected ? undefined : style.sectorDash,
         fillColor: style.sectorColor,
-        fillOpacity: isSelected ? style.sectorFillOpacity + 0.08 : style.sectorFillOpacity,
+        fillOpacity: isSelected ? style.sectorFillOpacity + 0.06 : style.sectorFillOpacity,
       });
 
       rect.bindTooltip(
-        `<div style="font-size:12px;font-weight:700">${escapeHtml(summary.sector.name)}</div>
-         <div style="font-size:11px;color:#334155">${style.label} · ${summary.coveragePercent}%</div>
-         <div style="font-size:11px;color:#475569">Recorrido: ${formatDistance(summary.distanceMeters)} · Negocios: ${summary.businessIds.length}</div>`,
-        { sticky: true, opacity: 0.96 },
+        `<div style="font-size:12px;font-weight:600;color:#1C1F22">${escapeHtml(summary.sector.name)}</div>
+         <div style="font-size:11px;color:#5A626A;margin-top:2px">${style.label} · ${summary.coveragePercent}%</div>
+         <div style="font-size:11px;color:#5A626A">${formatDistance(summary.distanceMeters)} · ${summary.businessIds.length} establecimiento(s)</div>`,
+        { sticky: true, opacity: 0.98 },
       );
 
       rect.on('click', () => {
@@ -251,12 +304,21 @@ export function BarrancabermejaMap({
       rect.addTo(layer);
 
       if (isSelected && lastFittedSectorIdRef.current !== summary.sector.id) {
-        map.fitBounds(bounds, { padding: [44, 44], maxZoom: 15 });
-        lastFittedSectorIdRef.current = summary.sector.id;
+        map.invalidateSize({ animate: false });
+        const size = map.getSize();
+        if (size.x > 0 && size.y > 0) {
+          map.fitBounds(bounds, { padding: [48, 48], maxZoom: 15 });
+          lastFittedSectorIdRef.current = summary.sector.id;
+        } else {
+          window.requestAnimationFrame(() => {
+            map.invalidateSize({ animate: false });
+            map.fitBounds(bounds, { padding: [48, 48], maxZoom: 15, animate: false });
+            lastFittedSectorIdRef.current = summary.sector.id;
+          });
+        }
       }
     }
 
-    // 2. Cuadrantes de calles cubiertos y parciales (malla configurable)
     for (const cell of coverageReport.cells) {
       const style = COVERAGE_STYLES[cell.level];
       const cellBounds: L.LatLngBoundsExpression = [
@@ -266,20 +328,19 @@ export function BarrancabermejaMap({
 
       L.rectangle(cellBounds, {
         color: style.cellColor,
-        weight: 1,
+        weight: 0.9,
         fillColor: style.cellColor,
         fillOpacity: style.cellFillOpacity,
         interactive: true,
       })
         .bindTooltip(
-          `<div style="font-size:11px;font-weight:600">Cuadrante: ${style.label}</div>
-           <div style="font-size:11px;color:#475569">${cell.validPoints} pts GPS · ${formatDistance(cell.distanceMeters)}</div>`,
+          `<div style="font-size:11px;font-weight:600;color:#1C1F22">Cuadrante · ${style.label}</div>
+           <div style="font-size:11px;color:#5A626A">${cell.validPoints} pts GPS · ${formatDistance(cell.distanceMeters)}</div>`,
           { sticky: true },
         )
         .addTo(layer);
     }
 
-    // 3. Superposición de todos los recorridos GPS filtrados por fecha
     for (const track of coverageTracks) {
       if (track.points.length < 2) {
         continue;
@@ -289,8 +350,8 @@ export function BarrancabermejaMap({
         pt.longitude,
       ]);
       L.polyline(latLngs, {
-        color: '#0284c7',
-        weight: 3.5,
+        color: '#0F4C5C',
+        weight: 3,
         opacity: 0.72,
         interactive: false,
       }).addTo(layer);
@@ -304,7 +365,7 @@ export function BarrancabermejaMap({
     onSelectSector,
   ]);
 
-  // Dibuja el recorrido GPS activo o el recorrido histórico seleccionado sobre el mapa
+  // Recorrido activo o histórico seleccionado
   useEffect(() => {
     const layer = trackLayerRef.current;
     const map = mapRef.current;
@@ -332,45 +393,62 @@ export function BarrancabermejaMap({
       pt.longitude,
     ]);
 
-    const strokeColor = isHistorical ? '#4f46e5' : '#059669';
+    const strokeColor = isHistorical ? '#0F4C5C' : '#0D7A5F';
 
     if (latLngs.length >= 2) {
       const polyline = L.polyline(latLngs, {
         color: strokeColor,
-        weight: 5,
+        weight: 4,
         opacity: 0.88,
         lineJoin: 'round',
         lineCap: 'round',
       }).addTo(layer);
 
       if (isHistorical && lastFittedTrackIdRef.current !== track.id) {
-        map.fitBounds(polyline.getBounds(), { padding: [52, 52], maxZoom: 17 });
-        lastFittedTrackIdRef.current = track.id;
+        map.invalidateSize({ animate: false });
+        const size = map.getSize();
+        if (size.x > 0 && size.y > 0) {
+          map.fitBounds(polyline.getBounds(), { padding: [56, 56], maxZoom: 17 });
+          lastFittedTrackIdRef.current = track.id;
+        } else {
+          window.requestAnimationFrame(() => {
+            map.invalidateSize({ animate: false });
+            map.fitBounds(polyline.getBounds(), { padding: [56, 56], maxZoom: 17, animate: false });
+            lastFittedTrackIdRef.current = track.id;
+          });
+        }
       }
     } else if (isHistorical && lastFittedTrackIdRef.current !== track.id) {
-      map.flyTo(latLngs[0], 17, { duration: 0.7 });
+      map.invalidateSize({ animate: false });
+      const size = map.getSize();
+      if (size.x > 0 && size.y > 0) {
+        map.flyTo(latLngs[0], 17, { duration: 0.7 });
+      } else {
+        window.requestAnimationFrame(() => {
+          map.invalidateSize({ animate: false });
+          map.setView(latLngs[0], 17, { animate: false });
+        });
+      }
       lastFittedTrackIdRef.current = track.id;
     }
 
-    // Punto de inicio
     L.circleMarker(latLngs[0], {
-      radius: 7,
+      radius: 6,
       color: '#ffffff',
-      weight: 2.5,
-      fillColor: '#16a34a',
+      weight: 2,
+      fillColor: '#0D7A5F',
       fillOpacity: 1,
     })
       .bindTooltip('Inicio del recorrido', { direction: 'top' })
       .addTo(layer);
 
-    // Punto final o último punto capturado
     if (latLngs.length >= 2) {
       const last = latLngs[latLngs.length - 1];
       L.circleMarker(last, {
-        radius: 6.5,
+        radius: 5.5,
         color: '#ffffff',
-        weight: 2.5,
-        fillColor: isHistorical ? '#dc2626' : '#059669',
+        weight: 2,
+        fillColor: isHistorical ? '#1C1F22' : '#0D7A5F',
         fillOpacity: 1,
       })
         .bindTooltip(isHistorical ? 'Fin del recorrido' : 'Último punto GPS', {
@@ -380,30 +458,7 @@ export function BarrancabermejaMap({
     }
   }, [activeTrack, viewingTrack]);
 
-  // Carga o intercambia el proveedor de mapa base de forma independiente a los datos geográficos
-  useEffect(() => {
-    const map = mapRef.current;
-    if (!map) {
-      return;
-    }
-
-    if (tileLayerRef.current) {
-      tileLayerRef.current.remove();
-      tileLayerRef.current = null;
-    }
-
-    const provider = getTileProviderById(activeTileProviderId);
-    const tileLayer = L.tileLayer(provider.urlTemplate, {
-      attribution: provider.attribution,
-      minZoom: provider.minZoom,
-      maxZoom: provider.maxZoom,
-    });
-
-    tileLayer.addTo(map);
-    tileLayerRef.current = tileLayer;
-  }, [activeTileProviderId]);
-
-  // Renderiza marcadores de establecimientos filtrados con color por estado comercial
+  // Marcadores de establecimientos por estado y categoría
   useEffect(() => {
     const layer = geoDataLayerRef.current;
     if (!layer) {
@@ -417,16 +472,16 @@ export function BarrancabermejaMap({
       const isSelected = business.id === selectedBusinessId;
 
       const marker = L.marker([business.latitude, business.longitude], {
-        icon: createBusinessMarkerIcon(meta.colorHex, isSelected),
+        icon: createBusinessMarkerIcon(meta.colorHex, business.category, isSelected),
         zIndexOffset: isSelected ? 800 : 300,
       });
 
       marker.bindTooltip(
-        `<div style="font-size:12px;font-weight:600">${escapeHtml(business.name)}</div>
-         <div style="font-size:11px;color:#475569">${escapeHtml(meta.label)}</div>`,
+        `<div style="font-size:12px;font-weight:600;color:#1C1F22">${escapeHtml(business.name)}</div>
+         <div style="font-size:11px;color:#5A626A">${escapeHtml(business.category)} · ${escapeHtml(meta.label)}</div>`,
         {
           direction: 'top',
-          opacity: 0.96,
+          opacity: 0.98,
         },
       );
 
@@ -440,7 +495,7 @@ export function BarrancabermejaMap({
     }
   }, [businesses, selectedBusinessId, isPickingLocation, onSelectBusiness]);
 
-  // Modo selección manual de punto en el mapa
+  // Selección manual de punto en el mapa
   useEffect(() => {
     const map = mapRef.current;
     const container = containerRef.current;
@@ -467,7 +522,7 @@ export function BarrancabermejaMap({
     };
   }, [isPickingLocation, onPickMapLocation]);
 
-  // Dibuja la ubicación GPS actual y su radio de precisión aproximado
+  // Ubicación GPS actual del usuario
   useEffect(() => {
     const layer = userLocationLayerRef.current;
     if (!layer) {
@@ -485,10 +540,10 @@ export function BarrancabermejaMap({
     if (Number.isFinite(userLocation.accuracy) && userLocation.accuracy > 0) {
       L.circle(latLng, {
         radius: Math.min(userLocation.accuracy, 500),
-        color: '#2563eb',
-        weight: 1.5,
-        fillColor: '#3b82f6',
-        fillOpacity: 0.14,
+        color: '#0D7A5F',
+        weight: 1.25,
+        fillColor: '#0D7A5F',
+        fillOpacity: 0.1,
         interactive: false,
       }).addTo(layer);
     }
@@ -498,32 +553,55 @@ export function BarrancabermejaMap({
       zIndexOffset: 1000,
     })
       .bindPopup(
-        `<div style="font-size:13px;line-height:1.4">
-          <strong>Tu ubicación actual</strong><br/>
-          Lat: ${userLocation.lat.toFixed(5)}<br/>
-          Lng: ${userLocation.lng.toFixed(5)}<br/>
+        `<div style="font-size:12px;line-height:1.45;color:#1C1F22">
+          <strong>Ubicación actual</strong><br/>
+          <span style="font-family:monospace">${userLocation.lat.toFixed(5)}, ${userLocation.lng.toFixed(5)}</span><br/>
           Precisión: ±${Math.round(userLocation.accuracy)} m
         </div>`,
       )
       .addTo(layer);
   }, [userLocation]);
 
-  // Atiende solicitudes explícitas de centrado
+  // Solicitudes de centrado (protegido contra tamaño 0x0 al volver desde otra sección)
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !viewportRequest) {
       return;
     }
 
-    map.flyTo([viewportRequest.center.lat, viewportRequest.center.lng], viewportRequest.zoom, {
-      duration: 0.8,
+    const { lat, lng } = viewportRequest.center;
+    if (!Number.isFinite(lat) || !Number.isFinite(lng)) {
+      return;
+    }
+
+    const applyCenter = (animate: boolean) => {
+      map.invalidateSize({ animate: false });
+      const size = map.getSize();
+      if (size.x <= 0 || size.y <= 0) {
+        return false;
+      }
+      if (animate) {
+        map.flyTo([lat, lng], viewportRequest.zoom, { duration: 0.7 });
+      } else {
+        map.setView([lat, lng], viewportRequest.zoom, { animate: false });
+      }
+      return true;
+    };
+
+    if (applyCenter(true)) {
+      return;
+    }
+
+    const frameId = window.requestAnimationFrame(() => {
+      applyCenter(false);
     });
+    return () => window.cancelAnimationFrame(frameId);
   }, [viewportRequest]);
 
   return (
     <div
       ref={containerRef}
-      className="h-full w-full bg-slate-200"
+      className="h-full w-full"
       role="region"
       aria-label="Mapa interactivo de Barrancabermeja"
     />

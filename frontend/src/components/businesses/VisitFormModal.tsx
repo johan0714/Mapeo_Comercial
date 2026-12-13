@@ -144,29 +144,27 @@ export function VisitFormModal({
 
   return (
     <div
-      className="fixed inset-0 z-30 flex items-end justify-center bg-slate-900/45 p-0 backdrop-blur-[2px] sm:items-center sm:p-4"
+      className="fixed inset-0 z-30 flex items-end justify-center bg-ink/35 p-0 backdrop-blur-[1px] sm:items-center sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="visit-form-title"
     >
-      <div className="flex max-h-[90dvh] w-full max-w-md flex-col overflow-hidden rounded-t-3xl bg-white shadow-2xl sm:rounded-3xl">
-        <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4">
+      <div className="flex max-h-[90dvh] w-full max-w-md flex-col overflow-hidden rounded-t-xl border border-line bg-white shadow-[0_12px_32px_rgba(28,31,34,0.16)] sm:rounded-xl">
+        <div className="flex items-center justify-between border-b border-line bg-canvas px-5 py-3.5">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700">
-              <ClipboardCheckIcon className="h-5 w-5" />
-            </div>
+            <ClipboardCheckIcon className="h-[18px] w-[18px] text-pine" />
             <div className="min-w-0">
-              <h2 id="visit-form-title" className="text-sm font-bold text-slate-900">
+              <h2 id="visit-form-title" className="text-sm font-semibold text-ink">
                 Registrar visita comercial
               </h2>
-              <p className="truncate text-xs text-slate-500">{business.name}</p>
+              <p className="truncate text-xs text-ink-muted">{business.name}</p>
             </div>
           </div>
           <button
             type="button"
             onClick={closeVisitForm}
             aria-label="Cerrar formulario de visita"
-            className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-xl text-slate-500 hover:bg-slate-100 hover:text-slate-900"
+            className="flex h-7 w-7 items-center justify-center rounded-md text-ink-muted hover:bg-surface hover:text-ink"
           >
             <CloseIcon />
           </button>
@@ -177,34 +175,32 @@ export function VisitFormModal({
           className="flex-1 space-y-4 overflow-y-auto px-5 py-4"
           noValidate
         >
-          {/* Fecha y hora */}
           <div>
             <label
               htmlFor="visit-datetime"
-              className="mb-1 block text-xs font-semibold text-slate-700"
+              className="mb-1 block text-xs font-medium text-ink-secondary"
             >
               Fecha y hora de la visita *
             </label>
             <input
               id="visit-datetime"
               type="datetime-local"
-              className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
+              className="h-9 w-full rounded-lg border border-line bg-canvas px-3 text-xs text-ink outline-none transition focus:border-petrol focus:bg-white"
               {...register('visitedAtLocal')}
             />
             {errors.visitedAtLocal && (
-              <p className="mt-1 text-xs font-medium text-rose-600">
+              <p className="mt-1 text-xs font-medium text-rose-700">
                 {errors.visitedAtLocal.message}
               </p>
             )}
           </div>
 
-          {/* Ubicación GPS de la visita */}
-          <div className="rounded-2xl border border-slate-200 bg-slate-50 p-3">
+          <div className="rounded-lg border border-line bg-canvas p-3">
             <div className="mb-2 flex items-center justify-between">
-              <span className="text-xs font-bold text-slate-800">
+              <span className="text-xs font-semibold text-ink">
                 Ubicación GPS de la visita
               </span>
-              <span className="text-[11px] text-slate-500">
+              <span className="text-[11px] text-ink-muted">
                 {activeTrackId ? 'Recorrido activo enlazado' : 'Sin recorrido activo'}
               </span>
             </div>
@@ -214,7 +210,7 @@ export function VisitFormModal({
                 type="button"
                 onClick={handleCaptureGps}
                 disabled={isFetchingGps}
-                className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-blue-200 bg-blue-50 px-2.5 py-2 text-xs font-semibold text-blue-800 transition hover:bg-blue-100 disabled:opacity-60"
+                className="inline-flex h-8 items-center justify-center gap-1.5 rounded-lg border border-petrol/30 bg-petrol-soft px-2.5 text-xs font-semibold text-petrol transition hover:bg-petrol hover:text-white disabled:opacity-60"
               >
                 <CrosshairIcon className="h-3.5 w-3.5" />
                 <span>{isFetchingGps ? 'Capturando...' : 'Usar mi GPS'}</span>
@@ -222,7 +218,7 @@ export function VisitFormModal({
               <button
                 type="button"
                 onClick={handleUseBusinessCoords}
-                className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-white px-2.5 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-100"
+                className="inline-flex h-8 items-center justify-center gap-1.5 rounded-lg border border-line bg-white px-2.5 text-xs font-medium text-ink-secondary transition hover:bg-surface hover:text-ink"
               >
                 <MapPinIcon className="h-3.5 w-3.5" />
                 <span>Usar del local</span>
@@ -230,7 +226,7 @@ export function VisitFormModal({
             </div>
 
             {gpsStatusText && (
-              <p className="mb-2 text-[11px] font-medium text-blue-700">
+              <p className="mb-2 text-[11px] font-medium text-petrol">
                 {gpsStatusText}
               </p>
             )}
@@ -239,7 +235,7 @@ export function VisitFormModal({
               <div>
                 <label
                   htmlFor="visit-lat"
-                  className="mb-1 block text-[11px] font-semibold text-slate-600"
+                  className="mb-1 block text-[11px] font-medium text-ink-muted"
                 >
                   Latitud
                 </label>
@@ -248,11 +244,11 @@ export function VisitFormModal({
                   type="text"
                   inputMode="decimal"
                   placeholder="Opcional"
-                  className="w-full rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs font-mono text-slate-900 outline-none focus:border-blue-600"
+                  className="h-8 w-full rounded-lg border border-line bg-white px-2.5 font-mono text-xs text-ink outline-none focus:border-petrol"
                   {...register('latitude')}
                 />
                 {errors.latitude && (
-                  <p className="mt-1 text-[11px] text-rose-600">
+                  <p className="mt-1 text-[11px] text-rose-700">
                     {errors.latitude.message}
                   </p>
                 )}
@@ -261,7 +257,7 @@ export function VisitFormModal({
               <div>
                 <label
                   htmlFor="visit-lng"
-                  className="mb-1 block text-[11px] font-semibold text-slate-600"
+                  className="mb-1 block text-[11px] font-medium text-ink-muted"
                 >
                   Longitud
                 </label>
@@ -270,11 +266,11 @@ export function VisitFormModal({
                   type="text"
                   inputMode="decimal"
                   placeholder="Opcional"
-                  className="w-full rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs font-mono text-slate-900 outline-none focus:border-blue-600"
+                  className="h-8 w-full rounded-lg border border-line bg-white px-2.5 font-mono text-xs text-ink outline-none focus:border-petrol"
                   {...register('longitude')}
                 />
                 {errors.longitude && (
-                  <p className="mt-1 text-[11px] text-rose-600">
+                  <p className="mt-1 text-[11px] text-rose-700">
                     {errors.longitude.message}
                   </p>
                 )}
@@ -282,52 +278,50 @@ export function VisitFormModal({
             </div>
           </div>
 
-          {/* Observaciones */}
           <div>
             <label
               htmlFor="visit-notes"
-              className="mb-1 block text-xs font-semibold text-slate-700"
+              className="mb-1 block text-xs font-medium text-ink-secondary"
             >
               Observaciones de la visita *
             </label>
             <textarea
               id="visit-notes"
               rows={4}
-              placeholder="Ej. Se habló con el encargado, solicita lista de precios de kits de arrastre y pastillas de freno..."
-              className="w-full resize-none rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
+              placeholder="Ej. Se habló con el encargado, solicita lista de precios de kits de arrastre..."
+              className="w-full resize-none rounded-lg border border-line bg-canvas px-3 py-2 text-xs text-ink outline-none transition focus:border-petrol focus:bg-white"
               {...register('notes')}
             />
             {errors.notes && (
-              <p className="mt-1 text-xs font-medium text-rose-600">
+              <p className="mt-1 text-xs font-medium text-rose-700">
                 {errors.notes.message}
               </p>
             )}
           </div>
 
-          {/* Cambio rápido de estado a Visitado */}
           {canSuggestVisitedStatus && (
-            <label className="flex cursor-pointer items-center gap-2.5 rounded-xl border border-blue-100 bg-blue-50/60 px-3 py-2.5 text-xs font-medium text-blue-950">
+            <label className="flex cursor-pointer items-center gap-2.5 rounded-lg border border-line bg-canvas px-3 py-2.5 text-xs font-medium text-ink">
               <input
                 type="checkbox"
-                className="h-4 w-4 rounded border-slate-300 text-blue-600"
+                className="h-4 w-4 rounded border-line-strong accent-petrol"
                 {...register('markBusinessVisited')}
               />
-              <span>Actualizar automáticamente el estado del negocio a Visitado</span>
+              <span>Actualizar estado del negocio a Visitado</span>
             </label>
           )}
 
-          <div className="flex items-center justify-end gap-2 border-t border-slate-200 pt-4">
+          <div className="flex items-center justify-end gap-2 border-t border-line pt-3.5">
             <button
               type="button"
               onClick={closeVisitForm}
-              className="cursor-pointer rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100"
+              className="h-8 rounded-lg border border-line bg-white px-3.5 text-xs font-medium text-ink-secondary hover:bg-surface"
             >
               Cancelar
             </button>
             <button
               type="submit"
               disabled={isSubmitting}
-              className="cursor-pointer rounded-xl bg-emerald-600 px-5 py-2 text-sm font-semibold text-white shadow-xs transition hover:bg-emerald-700 disabled:opacity-60"
+              className="h-8 rounded-lg bg-pine px-4 text-xs font-semibold text-white transition hover:bg-pine-hover disabled:opacity-60"
             >
               Guardar visita
             </button>

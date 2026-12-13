@@ -49,6 +49,7 @@ export function BusinessFormModal({
   const userLocation = useMapUiStore((state) => state.userLocation);
   const setUserLocation = useMapUiStore((state) => state.setUserLocation);
   const requestViewportCenter = useMapUiStore((state) => state.requestViewportCenter);
+  const setActiveSection = useMapUiStore((state) => state.setActiveSection);
 
   const [photos, setPhotos] = useState<BusinessPhoto[]>(
     () => editingBusiness?.photos ?? [],
@@ -239,23 +240,28 @@ export function BusinessFormModal({
     }
   };
 
+  const handleStartLocationPick = () => {
+    setActiveSection('map');
+    startLocationPick();
+  };
+
   return (
     <div
-      className={`fixed inset-0 z-30 flex items-end justify-center bg-slate-900/45 p-0 backdrop-blur-[2px] sm:items-center sm:p-4 ${
+      className={`fixed inset-0 z-30 flex items-end justify-center bg-ink/35 p-0 backdrop-blur-[1px] sm:items-center sm:p-4 ${
         hidden ? 'hidden' : ''
       }`}
       role="dialog"
       aria-modal="true"
       aria-labelledby="business-form-title"
     >
-      <div className="flex max-h-[92dvh] w-full max-w-lg flex-col overflow-hidden rounded-t-3xl bg-white shadow-2xl sm:rounded-3xl">
+      <div className="flex max-h-[92dvh] w-full max-w-lg flex-col overflow-hidden rounded-t-xl border border-line bg-white shadow-[0_12px_32px_rgba(28,31,34,0.16)] sm:rounded-xl">
         {/* Encabezado del formulario */}
-        <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4">
+        <div className="flex items-center justify-between border-b border-line bg-canvas px-5 py-3.5">
           <div>
-            <h2 id="business-form-title" className="text-base font-bold text-slate-900">
+            <h2 id="business-form-title" className="text-sm font-semibold text-ink">
               {mode === 'edit' ? 'Editar establecimiento' : 'Registrar establecimiento'}
             </h2>
-            <p className="text-xs text-slate-500">
+            <p className="text-[11px] text-ink-muted">
               Repuestos y talleres de motos · Barrancabermeja
             </p>
           </div>
@@ -263,9 +269,9 @@ export function BusinessFormModal({
             type="button"
             onClick={closeForm}
             aria-label="Cerrar formulario"
-            className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl text-slate-500 transition hover:bg-slate-100 hover:text-slate-900"
+            className="flex h-7 w-7 items-center justify-center rounded-md text-ink-muted transition hover:bg-surface hover:text-ink"
           >
-            <CloseIcon className="h-5 w-5" />
+            <CloseIcon className="h-4 w-4" />
           </button>
         </div>
 
@@ -279,7 +285,7 @@ export function BusinessFormModal({
           <div>
             <label
               htmlFor="business-name"
-              className="mb-1 block text-xs font-semibold text-slate-700"
+              className="mb-1 block text-xs font-medium text-ink-secondary"
             >
               Nombre comercial *
             </label>
@@ -287,11 +293,11 @@ export function BusinessFormModal({
               id="business-name"
               type="text"
               placeholder="Ej. Motorepuestos El Petrolero"
-              className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
+              className="h-9 w-full rounded-lg border border-line bg-canvas px-3 text-xs text-ink outline-none transition focus:border-petrol focus:bg-white"
               {...register('name')}
             />
             {errors.name && (
-              <p className="mt-1 text-xs font-medium text-rose-600">
+              <p className="mt-1 text-xs font-medium text-rose-700">
                 {errors.name.message}
               </p>
             )}
@@ -302,13 +308,13 @@ export function BusinessFormModal({
             <div>
               <label
                 htmlFor="business-category"
-                className="mb-1 block text-xs font-semibold text-slate-700"
+                className="mb-1 block text-xs font-medium text-ink-secondary"
               >
                 Categoría *
               </label>
               <select
                 id="business-category"
-                className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 outline-none transition focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
+                className="h-9 w-full rounded-lg border border-line bg-canvas px-3 text-xs text-ink outline-none transition focus:border-petrol focus:bg-white"
                 {...register('category')}
               >
                 {BUSINESS_CATEGORIES.map((category) => (
@@ -318,7 +324,7 @@ export function BusinessFormModal({
                 ))}
               </select>
               {errors.category && (
-                <p className="mt-1 text-xs font-medium text-rose-600">
+                <p className="mt-1 text-xs font-medium text-rose-700">
                   {errors.category.message}
                 </p>
               )}
@@ -327,7 +333,7 @@ export function BusinessFormModal({
             <div>
               <label
                 htmlFor="business-phone"
-                className="mb-1 block text-xs font-semibold text-slate-700"
+                className="mb-1 block text-xs font-medium text-ink-secondary"
               >
                 Teléfono
               </label>
@@ -335,11 +341,11 @@ export function BusinessFormModal({
                 id="business-phone"
                 type="tel"
                 placeholder="Ej. 315 400 1122"
-                className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
+                className="h-9 w-full rounded-lg border border-line bg-canvas px-3 text-xs text-ink outline-none transition focus:border-petrol focus:bg-white"
                 {...register('phone')}
               />
               {errors.phone && (
-                <p className="mt-1 text-xs font-medium text-rose-600">
+                <p className="mt-1 text-xs font-medium text-rose-700">
                   {errors.phone.message}
                 </p>
               )}
@@ -348,7 +354,7 @@ export function BusinessFormModal({
 
           {/* Estado comercial */}
           <div>
-            <span className="mb-1.5 block text-xs font-semibold text-slate-700">
+            <span className="mb-1.5 block text-xs font-medium text-ink-secondary">
               Estado comercial *
             </span>
             <div className="grid grid-cols-2 gap-2">
@@ -366,13 +372,13 @@ export function BusinessFormModal({
                         shouldDirty: true,
                       })
                     }
-                    className={`flex cursor-pointer items-center gap-2 rounded-xl border px-3 py-2.5 text-left text-xs font-semibold transition ${
+                    className={`flex items-center gap-2 rounded-lg border px-3 py-2 text-left text-xs font-semibold transition ${
                       isSelected
-                        ? `${meta.activeRingClass} ring-1 shadow-xs`
-                        : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                        ? meta.activeRingClass
+                        : 'border-line bg-white text-ink-secondary hover:bg-canvas'
                     }`}
                   >
-                    <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${meta.dotClass}`} />
+                    <span className={`h-2 w-2 shrink-0 rounded-full ${meta.dotClass}`} />
                     <span>{meta.label}</span>
                   </button>
                 );
@@ -384,7 +390,7 @@ export function BusinessFormModal({
           <div>
             <label
               htmlFor="business-address"
-              className="mb-1 block text-xs font-semibold text-slate-700"
+              className="mb-1 block text-xs font-medium text-ink-secondary"
             >
               Dirección / Referencia
             </label>
@@ -392,23 +398,23 @@ export function BusinessFormModal({
               id="business-address"
               type="text"
               placeholder="Ej. Calle 52 # 18-45, Barrio Colombia"
-              className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
+              className="h-9 w-full rounded-lg border border-line bg-canvas px-3 text-xs text-ink outline-none transition focus:border-petrol focus:bg-white"
               {...register('address')}
             />
             {errors.address && (
-              <p className="mt-1 text-xs font-medium text-rose-600">
+              <p className="mt-1 text-xs font-medium text-rose-700">
                 {errors.address.message}
               </p>
             )}
           </div>
 
           {/* Ubicación GPS o Manual */}
-          <div className="rounded-2xl border border-slate-200 bg-slate-50 p-3.5">
+          <div className="rounded-lg border border-line bg-canvas p-3">
             <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
-              <span className="text-xs font-bold text-slate-800">
+              <span className="text-xs font-semibold text-ink">
                 Ubicación geográfica *
               </span>
-              <span className="rounded-full bg-white px-2.5 py-0.5 text-[11px] font-semibold text-slate-600 ring-1 ring-slate-200">
+              <span className="text-[11px] font-medium text-ink-muted">
                 Fuente: {LOCATION_SOURCE_LABELS[currentSource]}
               </span>
             </div>
@@ -418,31 +424,31 @@ export function BusinessFormModal({
                 type="button"
                 onClick={handleUseGps}
                 disabled={isFetchingGps}
-                className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-blue-200 bg-blue-50 px-3 py-2 text-xs font-semibold text-blue-800 transition hover:bg-blue-100 disabled:opacity-60"
+                className="inline-flex h-8 items-center justify-center gap-1.5 rounded-lg border border-petrol/30 bg-petrol-soft px-3 text-xs font-semibold text-petrol transition hover:bg-petrol hover:text-white disabled:opacity-60"
               >
-                <CrosshairIcon className="h-4 w-4" />
+                <CrosshairIcon className="h-3.5 w-3.5" />
                 <span>{isFetchingGps ? 'Obteniendo GPS...' : 'Usar mi GPS'}</span>
               </button>
 
               <button
                 type="button"
-                onClick={startLocationPick}
-                className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-800 transition hover:bg-slate-100"
+                onClick={handleStartLocationPick}
+                className="inline-flex h-8 items-center justify-center gap-1.5 rounded-lg border border-line bg-white px-3 text-xs font-medium text-ink-secondary transition hover:bg-surface hover:text-ink"
               >
-                <MapPinIcon className="h-4 w-4" />
+                <MapPinIcon className="h-3.5 w-3.5" />
                 <span>Elegir punto en el mapa</span>
               </button>
             </div>
 
             {gpsFeedback && (
-              <p className="mb-2.5 text-xs font-medium text-blue-700">{gpsFeedback}</p>
+              <p className="mb-2.5 text-xs font-medium text-petrol">{gpsFeedback}</p>
             )}
 
             <div className="grid grid-cols-2 gap-2.5">
               <div>
                 <label
                   htmlFor="business-lat"
-                  className="mb-1 block text-[11px] font-semibold text-slate-600"
+                  className="mb-1 block text-[11px] font-medium text-ink-muted"
                 >
                   Latitud
                 </label>
@@ -450,14 +456,14 @@ export function BusinessFormModal({
                   id="business-lat"
                   type="number"
                   step="any"
-                  className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-mono text-slate-900 outline-none focus:border-blue-600"
+                  className="h-8 w-full rounded-lg border border-line bg-white px-2.5 font-mono text-xs text-ink outline-none focus:border-petrol"
                   {...register('latitude', {
                     valueAsNumber: true,
                     onChange: () => setValue('locationSource', 'manual'),
                   })}
                 />
                 {errors.latitude && (
-                  <p className="mt-1 text-[11px] font-medium text-rose-600">
+                  <p className="mt-1 text-[11px] font-medium text-rose-700">
                     {errors.latitude.message}
                   </p>
                 )}
@@ -466,7 +472,7 @@ export function BusinessFormModal({
               <div>
                 <label
                   htmlFor="business-lng"
-                  className="mb-1 block text-[11px] font-semibold text-slate-600"
+                  className="mb-1 block text-[11px] font-medium text-ink-muted"
                 >
                   Longitud
                 </label>
@@ -474,14 +480,14 @@ export function BusinessFormModal({
                   id="business-lng"
                   type="number"
                   step="any"
-                  className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-mono text-slate-900 outline-none focus:border-blue-600"
+                  className="h-8 w-full rounded-lg border border-line bg-white px-2.5 font-mono text-xs text-ink outline-none focus:border-petrol"
                   {...register('longitude', {
                     valueAsNumber: true,
                     onChange: () => setValue('locationSource', 'manual'),
                   })}
                 />
                 {errors.longitude && (
-                  <p className="mt-1 text-[11px] font-medium text-rose-600">
+                  <p className="mt-1 text-[11px] font-medium text-rose-700">
                     {errors.longitude.message}
                   </p>
                 )}
@@ -493,7 +499,7 @@ export function BusinessFormModal({
           <div>
             <label
               htmlFor="business-description"
-              className="mb-1 block text-xs font-semibold text-slate-700"
+              className="mb-1 block text-xs font-medium text-ink-secondary"
             >
               Descripción / Notas comerciales
             </label>
@@ -501,11 +507,11 @@ export function BusinessFormModal({
               id="business-description"
               rows={3}
               placeholder="Ej. Maneja repuestos originales Yamaha y Bajaj, horario de lunes a sábado..."
-              className="w-full resize-none rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
+              className="w-full resize-none rounded-lg border border-line bg-canvas px-3 py-2 text-xs text-ink outline-none transition focus:border-petrol focus:bg-white"
               {...register('description')}
             />
             {errors.description && (
-              <p className="mt-1 text-xs font-medium text-rose-600">
+              <p className="mt-1 text-xs font-medium text-rose-700">
                 {errors.description.message}
               </p>
             )}
@@ -514,11 +520,11 @@ export function BusinessFormModal({
           {/* Fotografías */}
           <div>
             <div className="mb-1.5 flex items-center justify-between">
-              <span className="text-xs font-semibold text-slate-700">
+              <span className="text-xs font-medium text-ink-secondary">
                 Fotografías ({photos.length}/{MAX_PHOTOS_PER_BUSINESS})
               </span>
-              <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-100">
-                <CameraIcon className="h-4 w-4" />
+              <label className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border border-line bg-white px-3 text-xs font-medium text-ink-secondary transition hover:bg-surface hover:text-ink">
+                <CameraIcon className="h-3.5 w-3.5" />
                 <span>Adjuntar fotos</span>
                 <input
                   type="file"
@@ -531,7 +537,7 @@ export function BusinessFormModal({
             </div>
 
             {photoError && (
-              <p className="mb-2 text-xs font-medium text-rose-600">{photoError}</p>
+              <p className="mb-2 text-xs font-medium text-rose-700">{photoError}</p>
             )}
 
             {photos.length > 0 && (
@@ -539,7 +545,7 @@ export function BusinessFormModal({
                 {photos.map((photo) => (
                   <div
                     key={photo.id}
-                    className="group relative overflow-hidden rounded-xl border border-slate-200 bg-slate-100"
+                    className="group relative overflow-hidden rounded-lg border border-line bg-canvas"
                   >
                     <img
                       src={photo.previewUrl}
@@ -550,7 +556,7 @@ export function BusinessFormModal({
                       type="button"
                       onClick={() => handleRemovePhoto(photo.id)}
                       aria-label={`Quitar foto ${photo.fileName}`}
-                      className="absolute right-1 top-1 flex h-6 w-6 cursor-pointer items-center justify-center rounded-full bg-slate-900/80 text-white transition hover:bg-rose-600"
+                      className="absolute right-1 top-1 flex h-6 w-6 items-center justify-center rounded-md bg-ink/80 text-white transition hover:bg-rose-700"
                     >
                       <TrashIcon className="h-3.5 w-3.5" />
                     </button>
@@ -561,18 +567,18 @@ export function BusinessFormModal({
           </div>
 
           {/* Botones de acción */}
-          <div className="flex items-center justify-end gap-2.5 border-t border-slate-200 pt-4">
+          <div className="flex items-center justify-end gap-2 border-t border-line pt-3.5">
             <button
               type="button"
               onClick={closeForm}
-              className="cursor-pointer rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-100"
+              className="h-8 rounded-lg border border-line bg-white px-3.5 text-xs font-medium text-ink-secondary transition hover:bg-surface"
             >
               Cancelar
             </button>
             <button
               type="submit"
               disabled={isSubmitting}
-              className="cursor-pointer rounded-xl bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-slate-800 disabled:opacity-60"
+              className="h-8 rounded-lg bg-petrol px-4 text-xs font-semibold text-white transition hover:bg-petrol-hover disabled:opacity-60"
             >
               {mode === 'edit' ? 'Guardar cambios' : 'Guardar negocio'}
             </button>

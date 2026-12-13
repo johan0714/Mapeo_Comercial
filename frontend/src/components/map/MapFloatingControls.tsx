@@ -2,7 +2,6 @@ import {
   CompassIcon,
   CrosshairIcon,
   LayersIcon,
-  ListIcon,
   MinusIcon,
   PlusIcon,
   RouteIcon,
@@ -10,11 +9,8 @@ import {
 import { useMapUiStore } from '@/stores/useMapUiStore';
 
 interface MapFloatingControlsProps {
-  activeBusinessCount: number;
-  isListOpen: boolean;
   hasActiveTrack: boolean;
   showCoverageOverlay: boolean;
-  onToggleList: () => void;
   onToggleCoverage: () => void;
   onZoomIn: () => void;
   onZoomOut: () => void;
@@ -25,11 +21,8 @@ interface MapFloatingControlsProps {
 }
 
 export function MapFloatingControls({
-  activeBusinessCount,
-  isListOpen,
   hasActiveTrack,
   showCoverageOverlay,
-  onToggleList,
   onToggleCoverage,
   onZoomIn,
   onZoomOut,
@@ -44,96 +37,79 @@ export function MapFloatingControls({
 
   return (
     <>
-      {/* Controles táctiles de mapa (lado derecho) */}
-      <div className="pointer-events-none absolute right-3 top-20 z-10 flex flex-col gap-2">
-        <button
-          type="button"
-          onClick={onToggleList}
-          aria-label="Ver listado de establecimientos"
-          title="Listado de establecimientos"
-          className={`pointer-events-auto relative flex h-11 w-11 cursor-pointer items-center justify-center rounded-2xl border shadow-md backdrop-blur-sm transition ${
-            isListOpen
-              ? 'border-slate-900 bg-slate-900 text-white'
-              : 'border-slate-200 bg-white/95 text-slate-700 hover:bg-slate-100'
-          }`}
-        >
-          <ListIcon className="h-5 w-5" />
-          {activeBusinessCount > 0 && (
-            <span className="absolute -right-1 -top-1 flex min-w-5 items-center justify-center rounded-full bg-blue-600 px-1 text-[10px] font-bold text-white shadow-xs">
-              {activeBusinessCount}
-            </span>
-          )}
-        </button>
-
-        <button
-          type="button"
-          onClick={onToggleCoverage}
-          aria-label="Alternar capa de cobertura de calles y sectores"
-          title="Capa de cobertura de calles y sectores"
-          className={`pointer-events-auto flex h-11 w-11 cursor-pointer items-center justify-center rounded-2xl border shadow-md backdrop-blur-sm transition ${
-            showCoverageOverlay
-              ? 'border-emerald-600 bg-emerald-600 text-white hover:bg-emerald-700'
-              : 'border-slate-200 bg-white/95 text-slate-700 hover:bg-slate-100'
-          }`}
-        >
-          <LayersIcon className="h-5 w-5" />
-        </button>
-
-        <div className="pointer-events-auto flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white/95 shadow-md backdrop-blur-sm">
+      {/* Barra vertical compacta de herramientas cartográficas */}
+      <div className="pointer-events-none absolute right-3 top-28 z-10 flex flex-col gap-2 sm:top-16">
+        <div className="pointer-events-auto flex flex-col divide-y divide-line overflow-hidden rounded-lg border border-line bg-white/96 shadow-[0_2px_10px_rgba(28,31,34,0.06)] backdrop-blur-sm">
           <button
             type="button"
             onClick={onZoomIn}
             aria-label="Acercar mapa"
             title="Acercar"
-            className="flex h-11 w-11 cursor-pointer items-center justify-center border-b border-slate-200 text-slate-700 transition hover:bg-slate-100 active:bg-slate-200"
+            className="flex h-9 w-9 items-center justify-center text-ink-secondary transition hover:bg-canvas hover:text-ink"
           >
-            <PlusIcon className="h-5 w-5" />
+            <PlusIcon className="h-4 w-4" />
           </button>
           <button
             type="button"
             onClick={onZoomOut}
             aria-label="Alejar mapa"
             title="Alejar"
-            className="flex h-11 w-11 cursor-pointer items-center justify-center text-slate-700 transition hover:bg-slate-100 active:bg-slate-200"
+            className="flex h-9 w-9 items-center justify-center text-ink-secondary transition hover:bg-canvas hover:text-ink"
           >
-            <MinusIcon className="h-5 w-5" />
+            <MinusIcon className="h-4 w-4" />
           </button>
         </div>
 
-        <button
-          type="button"
-          onClick={onLocateUser}
-          aria-label="Mostrar mi ubicación actual"
-          title="Mi ubicación actual"
-          className={`pointer-events-auto flex h-11 w-11 cursor-pointer items-center justify-center rounded-2xl border shadow-md backdrop-blur-sm transition ${
-            isGpsActive
-              ? 'border-blue-600 bg-blue-600 text-white hover:bg-blue-700'
-              : 'border-slate-200 bg-white/95 text-slate-700 hover:bg-slate-100'
-          } ${isLocating ? 'animate-pulse' : ''}`}
-        >
-          <CrosshairIcon className="h-5 w-5" />
-        </button>
+        <div className="pointer-events-auto flex flex-col divide-y divide-line overflow-hidden rounded-lg border border-line bg-white/96 shadow-[0_2px_10px_rgba(28,31,34,0.06)] backdrop-blur-sm">
+          <button
+            type="button"
+            onClick={onLocateUser}
+            aria-label="Mostrar mi ubicación actual"
+            title="Mi ubicación actual"
+            className={`flex h-9 w-9 items-center justify-center transition ${
+              isGpsActive
+                ? 'bg-pine text-white hover:bg-pine-hover'
+                : 'text-ink-secondary hover:bg-canvas hover:text-ink'
+            } ${isLocating ? 'animate-pulse' : ''}`}
+          >
+            <CrosshairIcon className="h-[17px] w-[17px]" />
+          </button>
 
-        <button
-          type="button"
-          onClick={onResetCity}
-          aria-label="Centrar en Barrancabermeja"
-          title="Centrar en Barrancabermeja"
-          className="pointer-events-auto flex h-11 w-11 cursor-pointer items-center justify-center rounded-2xl border border-slate-200 bg-white/95 text-slate-700 shadow-md backdrop-blur-sm transition hover:bg-slate-100 active:bg-slate-200"
-        >
-          <CompassIcon className="h-5 w-5" />
-        </button>
+          <button
+            type="button"
+            onClick={onResetCity}
+            aria-label="Centrar en Barrancabermeja"
+            title="Centrar en Barrancabermeja"
+            className="flex h-9 w-9 items-center justify-center text-ink-secondary transition hover:bg-canvas hover:text-ink"
+          >
+            <CompassIcon className="h-[17px] w-[17px]" />
+          </button>
+
+          <button
+            type="button"
+            onClick={onToggleCoverage}
+            aria-label="Alternar capa de cobertura de calles y sectores"
+            title="Capa de cobertura territorial"
+            className={`flex h-9 w-9 items-center justify-center transition ${
+              showCoverageOverlay
+                ? 'bg-petrol text-white hover:bg-petrol-hover'
+                : 'text-ink-secondary hover:bg-canvas hover:text-ink'
+            }`}
+          >
+            <LayersIcon className="h-[17px] w-[17px]" />
+          </button>
+        </div>
       </div>
 
-      {/* Acciones principales de campo (parte inferior) */}
-      <div className="pointer-events-none absolute inset-x-3 bottom-8 z-10 flex flex-wrap items-center justify-center gap-2.5 sm:bottom-6 sm:justify-end">
+      {/* Acciones operativas sobrias en esquina inferior derecha */}
+      <div className="pointer-events-none absolute bottom-6 right-3 z-10 flex items-center gap-2">
         {!hasActiveTrack && (
           <button
             type="button"
             onClick={onStartTrack}
-            className="pointer-events-auto inline-flex min-h-12 cursor-pointer items-center gap-2 rounded-2xl border border-emerald-700 bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white shadow-lg transition hover:bg-emerald-700 active:scale-[0.99]"
+            className="pointer-events-auto inline-flex h-9 items-center gap-2 rounded-lg border border-line bg-white/96 px-3.5 text-xs font-semibold text-ink shadow-[0_2px_10px_rgba(28,31,34,0.08)] backdrop-blur-sm transition hover:border-line-strong hover:bg-canvas"
           >
-            <RouteIcon className="h-5 w-5" />
+            <RouteIcon className="h-4 w-4 text-pine" />
             <span>Iniciar recorrido</span>
           </button>
         )}
@@ -141,10 +117,10 @@ export function MapFloatingControls({
         <button
           type="button"
           onClick={onAddBusiness}
-          className="pointer-events-auto inline-flex min-h-12 cursor-pointer items-center gap-2 rounded-2xl border border-slate-900 bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white shadow-lg transition hover:bg-slate-800 active:scale-[0.99]"
+          className="pointer-events-auto inline-flex h-9 items-center gap-1.5 rounded-lg bg-petrol px-3.5 text-xs font-semibold text-white shadow-[0_2px_10px_rgba(15,76,92,0.22)] transition hover:bg-petrol-hover"
         >
-          <PlusIcon className="h-5 w-5" />
-          <span>Agregar negocio</span>
+          <PlusIcon className="h-4 w-4" />
+          <span>Nuevo negocio</span>
         </button>
       </div>
     </>

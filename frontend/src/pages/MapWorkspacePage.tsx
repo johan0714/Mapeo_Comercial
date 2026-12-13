@@ -1,7 +1,7 @@
 import { useMemo, useRef } from 'react';
 import { BusinessDetailSheet } from '@/components/businesses/BusinessDetailSheet';
 import { BusinessFormModal } from '@/components/businesses/BusinessFormModal';
-import { BusinessListDrawer } from '@/components/businesses/BusinessListDrawer';
+import { BusinessesDirectoryView } from '@/components/businesses/BusinessesDirectoryView';
 import { VisitFormModal } from '@/components/businesses/VisitFormModal';
 import { CloseIcon, MapPinIcon } from '@/components/common/Icons';
 import {
@@ -9,11 +9,13 @@ import {
   type MapControllerHandle,
 } from '@/components/map/BarrancabermejaMap';
 import { MapFloatingControls } from '@/components/map/MapFloatingControls';
-import { StatusFilterBar } from '@/components/map/StatusFilterBar';
+import { MapTopToolbar } from '@/components/map/MapTopToolbar';
+import { SettingsView } from '@/components/settings/SettingsView';
 import { ActiveTrackBar } from '@/components/tracking/ActiveTrackBar';
 import { GpsSettingsModal } from '@/components/tracking/GpsSettingsModal';
 import { StartTrackModal } from '@/components/tracking/StartTrackModal';
-import { TrackHistoryPanel } from '@/components/tracking/TrackHistoryPanel';
+import { TerritorialCoverageView } from '@/components/tracking/TerritorialCoverageView';
+import { TracksDirectoryView } from '@/components/tracking/TracksDirectoryView';
 import {
   computeCityCoverage,
   filterTracksByDateRange,
@@ -47,24 +49,19 @@ export function MapWorkspacePage({ counts }: MapWorkspacePageProps) {
   const userLocation = useMapUiStore((state) => state.userLocation);
   const geolocationStatus = useMapUiStore((state) => state.geolocationStatus);
   const geolocationError = useMapUiStore((state) => state.geolocationError);
-  const phaseNotice = useMapUiStore((state) => state.phaseNotice);
 
+  const setActiveSection = useMapUiStore((state) => state.setActiveSection);
   const resetToBarrancabermeja = useMapUiStore((state) => state.resetToBarrancabermeja);
   const requestViewportCenter = useMapUiStore((state) => state.requestViewportCenter);
   const setGeolocationStatus = useMapUiStore((state) => state.setGeolocationStatus);
-  const clearPhaseNotice = useMapUiStore((state) => state.clearPhaseNotice);
 
   const businesses = useBusinessStore((state) => state.businesses);
   const selectedBusinessId = useBusinessStore((state) => state.selectedBusinessId);
-  const isListOpen = useBusinessStore((state) => state.isListOpen);
-  const searchQuery = useBusinessStore((state) => state.searchQuery);
   const formMode = useBusinessStore((state) => state.formMode);
   const editingBusinessId = useBusinessStore((state) => state.editingBusinessId);
   const isPickingLocation = useBusinessStore((state) => state.isPickingLocation);
 
   const selectBusiness = useBusinessStore((state) => state.selectBusiness);
-  const setListOpen = useBusinessStore((state) => state.setListOpen);
-  const setSearchQuery = useBusinessStore((state) => state.setSearchQuery);
   const openCreateForm = useBusinessStore((state) => state.openCreateForm);
   const openEditForm = useBusinessStore((state) => state.openEditForm);
   const softDeleteBusiness = useBusinessStore((state) => state.softDeleteBusiness);
@@ -89,8 +86,6 @@ export function MapWorkspacePage({ counts }: MapWorkspacePageProps) {
   const toggleCoverageOverlay = useCoverageStore((state) => state.toggleCoverageOverlay);
   const setShowCoverageOverlay = useCoverageStore((state) => state.setShowCoverageOverlay);
   const setSelectedSectorId = useCoverageStore((state) => state.setSelectedSectorId);
-  const setActiveSubTab = useCoverageStore((state) => state.setActiveSubTab);
-  const setActiveSection = useMapUiStore((state) => state.setActiveSection);
 
   const activeBusinesses = useMemo(
     () => getActiveBusinesses(businesses),
@@ -100,11 +95,6 @@ export function MapWorkspacePage({ counts }: MapWorkspacePageProps) {
   const visibleOnMapBusinesses = useMemo(
     () => filterBusinesses(businesses, selectedStatus),
     [businesses, selectedStatus],
-  );
-
-  const filteredListBusinesses = useMemo(
-    () => filterBusinesses(businesses, selectedStatus, searchQuery),
-    [businesses, selectedStatus, searchQuery],
   );
 
   const selectedBusiness = useMemo(
@@ -136,6 +126,11 @@ export function MapWorkspacePage({ counts }: MapWorkspacePageProps) {
     [tracks, viewingTrackId],
   );
 
+  const totalTracksDistanceMeters = useMemo(
+    () => tracks.reduce((sum, track) => sum + track.distanceMeters, 0),
+    [tracks],
+  );
+
   const filteredCoverageTracks = useMemo(
     () => filterTracksByDateRange(tracks, fromDate, toDate),
     [tracks, fromDate, toDate],
@@ -162,9 +157,6 @@ export function MapWorkspacePage({ counts }: MapWorkspacePageProps) {
   );
 
   const handleOpenCreateForm = () => {
-    clearPhaseNotice();
-    setListOpen(false);
-
     if (userLocation) {
       openCreateForm({
         lat: userLocation.lat,
@@ -182,9 +174,8 @@ export function MapWorkspacePage({ counts }: MapWorkspacePageProps) {
     );
   };
 
-  const handleSelectBusinessFromList = (business: Business) => {
+  const handleSelectSearchBusiness = (business: Business) => {
     selectBusiness(business.id);
-    setListOpen(false);
     requestViewportCenter(
       { lat: business.latitude, lng: business.longitude },
       USER_LOCATION_FOCUS_ZOOM,
@@ -199,9 +190,7 @@ export function MapWorkspacePage({ counts }: MapWorkspacePageProps) {
   };
 
   const handleStartTrack = () => {
-    clearPhaseNotice();
     selectBusiness(null);
-    setListOpen(false);
     setStartModalOpen(true);
   };
 
@@ -212,7 +201,7 @@ export function MapWorkspacePage({ counts }: MapWorkspacePageProps) {
 
   return (
     <main className="relative flex-1 overflow-hidden">
-      {/* Mantiene montado el mapa para conservar zoom, encuadre y mosaicos al cambiar de pestaña */}
+      {/* 1. Mapa principal (permanece montado para conservar estado de Leaflet y mosaicos) */}
       <div
         className={`relative h-full w-full ${
           activeSection === 'map' ? 'block' : 'hidden'
@@ -234,18 +223,27 @@ export function MapWorkspacePage({ counts }: MapWorkspacePageProps) {
           onPickMapLocation={confirmLocationPick}
         />
 
-        {!isPickingLocation && <StatusFilterBar counts={counts} />}
+        {!isPickingLocation && (
+          <MapTopToolbar
+            counts={counts}
+            businesses={activeBusinesses}
+            totalTracks={tracks.length}
+            totalDistanceMeters={totalTracksDistanceMeters}
+            showBottomSummary={!selectedBusiness && !activeTrack}
+            onSelectSearchResult={handleSelectSearchBusiness}
+          />
+        )}
 
-        {/* Banner activo cuando el usuario elige un punto manual sobre el mapa */}
+        {/* Banner sobrio de selección manual de coordenadas */}
         {isPickingLocation && (
           <div className="pointer-events-none absolute inset-x-3 top-3 z-20 flex justify-center">
-            <div className="pointer-events-auto flex items-center gap-3 rounded-2xl border border-blue-600 bg-blue-600 px-4 py-2.5 text-xs font-semibold text-white shadow-xl">
+            <div className="pointer-events-auto flex items-center gap-3 rounded-lg border border-petrol bg-petrol px-4 py-2 text-xs font-medium text-white shadow-md">
               <MapPinIcon className="h-4 w-4 shrink-0" />
               <span>Toca el mapa para fijar la ubicación del establecimiento</span>
               <button
                 type="button"
                 onClick={cancelLocationPick}
-                className="cursor-pointer rounded-lg bg-white/15 px-2.5 py-1 text-xs font-bold text-white transition hover:bg-white/25"
+                className="rounded-md bg-white/15 px-2.5 py-1 text-xs font-semibold text-white transition hover:bg-white/25"
               >
                 Cancelar
               </button>
@@ -253,109 +251,117 @@ export function MapWorkspacePage({ counts }: MapWorkspacePageProps) {
           </div>
         )}
 
-        {/* Indicador cuando se visualiza un recorrido histórico sobre el mapa */}
-        {viewingTrack && !activeTrack && !isPickingLocation && !isListOpen && (
-          <div className="pointer-events-none absolute left-3 top-20 z-10">
-            <div className="pointer-events-auto flex items-center gap-2 rounded-2xl border border-indigo-200 bg-white/95 px-3 py-1.5 text-xs font-semibold text-indigo-900 shadow-md backdrop-blur-sm">
-              <span className="h-2.5 w-2.5 rounded-full bg-indigo-600" />
-              <span>
-                Recorrido: {formatDistance(viewingTrack.distanceMeters)} ·{' '}
-                {viewingTrack.pointCount} pts
-              </span>
-              <button
-                type="button"
-                onClick={() => setViewingTrackId(null)}
-                aria-label="Ocultar recorrido histórico"
-                className="cursor-pointer rounded-lg p-0.5 text-indigo-700 hover:bg-indigo-100"
-              >
-                <CloseIcon className="h-3.5 w-3.5" />
-              </button>
-            </div>
-          </div>
-        )}
-
-        {/* Indicador compacto cuando hay un recorrido activo pero el detalle de un negocio está abierto */}
-        {activeTrack && (selectedBusiness || isListOpen) && !isPickingLocation && (
-          <div className="pointer-events-none absolute left-3 top-20 z-10">
-            <div className="rounded-xl border border-emerald-200 bg-emerald-50/95 px-3 py-1.5 text-xs font-semibold text-emerald-900 shadow-sm backdrop-blur-sm">
-              {activeTrack.status === 'recording' ? 'Grabando' : 'Pausado'} ·{' '}
-              {formatDuration(elapsedSeconds)} · {formatDistance(activeTrack.distanceMeters)}
-            </div>
-          </div>
-        )}
-
-        {/* Leyenda interactiva cuando la capa de cobertura está activa */}
-        {showCoverageOverlay && coverageReport && !isPickingLocation && !isListOpen && (
-          <div className="pointer-events-none absolute left-3 top-20 z-10 max-w-[calc(100%-5rem)]">
-            <div className="pointer-events-auto rounded-2xl border border-emerald-200 bg-white/95 px-3 py-2 text-xs shadow-md backdrop-blur-sm">
-              <div className="flex items-center justify-between gap-3">
-                <span className="font-bold text-slate-900">
-                  Cobertura: {coverageReport.overallPercent}%
+        {/* Pila vertical única en esquina superior izquierda (cero superposiciones entre capas) */}
+        {!isPickingLocation && !selectedBusiness && (
+          <div className="pointer-events-none absolute left-3 top-28 z-10 flex max-w-[calc(100%-5rem)] flex-col items-start gap-2 sm:top-16">
+            {viewingTrack && !activeTrack && (
+              <div className="pointer-events-auto flex items-center gap-2 rounded-lg border border-line bg-white/96 px-3 py-1.5 text-xs font-medium text-ink shadow-[0_2px_10px_rgba(28,31,34,0.06)]">
+                <span className="h-2 w-2 rounded-full bg-petrol" />
+                <span>
+                  Recorrido: {formatDistance(viewingTrack.distanceMeters)} ·{' '}
+                  {viewingTrack.pointCount} pts
                 </span>
-                <div className="flex items-center gap-1.5">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setActiveSubTab('coverage');
-                      setActiveSection('tracks');
-                    }}
-                    className="cursor-pointer rounded-lg bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-800 hover:bg-emerald-100"
-                  >
-                    Detalle
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setShowCoverageOverlay(false)}
-                    aria-label="Ocultar capa de cobertura"
-                    className="cursor-pointer rounded-lg p-0.5 text-slate-500 hover:bg-slate-100"
-                  >
-                    <CloseIcon className="h-3.5 w-3.5" />
-                  </button>
+                <button
+                  type="button"
+                  onClick={() => setViewingTrackId(null)}
+                  aria-label="Ocultar recorrido histórico"
+                  className="rounded p-0.5 text-ink-muted hover:bg-surface hover:text-ink"
+                >
+                  <CloseIcon className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            )}
+
+            {showCoverageOverlay && coverageReport && (
+              <div className="pointer-events-auto rounded-lg border border-line bg-white/96 px-3 py-2 text-xs shadow-[0_2px_10px_rgba(28,31,34,0.06)] backdrop-blur-sm">
+                <div className="flex items-center justify-between gap-3">
+                  <span className="font-semibold text-ink">
+                    Cobertura territorial ·{' '}
+                    <span className="font-mono text-petrol">
+                      {coverageReport.overallPercent}%
+                    </span>
+                  </span>
+                  <div className="flex items-center gap-1">
+                    <button
+                      type="button"
+                      onClick={() => setActiveSection('coverage')}
+                      className="rounded-md bg-petrol-soft px-2 py-0.5 text-[11px] font-semibold text-petrol hover:bg-petrol hover:text-white"
+                    >
+                      Detalle
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setShowCoverageOverlay(false)}
+                      aria-label="Ocultar capa de cobertura"
+                      className="rounded p-0.5 text-ink-muted hover:bg-surface hover:text-ink"
+                    >
+                      <CloseIcon className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
                 </div>
-              </div>
 
-              <div className="mt-1.5 flex flex-wrap items-center gap-2.5 text-[10px] font-semibold text-slate-600">
-                <span className="inline-flex items-center gap-1">
-                  <span className="h-2 w-2 rounded-xs bg-emerald-500" />
-                  Explorado
-                </span>
-                <span className="inline-flex items-center gap-1">
-                  <span className="h-2 w-2 rounded-xs bg-amber-500" />
-                  Parcial
-                </span>
-                <span className="inline-flex items-center gap-1">
-                  <span className="h-2 w-2 rounded-xs bg-slate-400" />
-                  Pendiente
-                </span>
-                <span className="inline-flex items-center gap-1">
-                  <span className="h-1 w-3 rounded-full bg-sky-600" />
-                  Rutas
-                </span>
-              </div>
+                <div className="mt-1.5 flex flex-wrap items-center gap-3 text-[10px] font-medium text-ink-secondary">
+                  <span className="inline-flex items-center gap-1">
+                    <span className="h-2 w-2 rounded-xs bg-pine" />
+                    Explorado
+                  </span>
+                  <span className="inline-flex items-center gap-1">
+                    <span className="h-2 w-2 rounded-xs bg-[#B45309]" />
+                    Parcial
+                  </span>
+                  <span className="inline-flex items-center gap-1">
+                    <span className="h-2 w-2 rounded-xs bg-ink-muted" />
+                    Pendiente
+                  </span>
+                  <span className="inline-flex items-center gap-1">
+                    <span className="h-0.5 w-3 bg-petrol" />
+                    Rutas
+                  </span>
+                </div>
 
-              {selectedSectorSummary && (
-                <div className="mt-2 border-t border-slate-100 pt-1.5 text-[11px] text-slate-700">
-                  <div className="font-bold text-slate-900">
-                    {selectedSectorSummary.sector.name}
+                {selectedSectorSummary && (
+                  <div className="mt-2 border-t border-line pt-1.5 text-[11px] text-ink-secondary">
+                    <div className="font-semibold text-ink">
+                      {selectedSectorSummary.sector.name}
+                    </div>
+                    <div>
+                      {selectedSectorSummary.coveragePercent}% ·{' '}
+                      {formatDistance(selectedSectorSummary.distanceMeters)} ·{' '}
+                      {selectedSectorSummary.businessIds.length} negocio(s)
+                    </div>
                   </div>
-                  <div>
-                    {selectedSectorSummary.coveragePercent}% ·{' '}
-                    {formatDistance(selectedSectorSummary.distanceMeters)} ·{' '}
-                    {selectedSectorSummary.businessIds.length} negocio(s)
-                  </div>
+                )}
+              </div>
+            )}
+
+            {geolocationStatus === 'active' &&
+              userLocation &&
+              !viewingTrack &&
+              !activeTrack &&
+              !showCoverageOverlay && (
+                <div className="hidden items-center gap-1.5 rounded-lg border border-line bg-white/95 px-2.5 py-1 text-[11px] font-medium text-ink-secondary shadow-xs sm:inline-flex">
+                  <span className="h-1.5 w-1.5 rounded-full bg-pine" />
+                  GPS activo · ±{Math.round(userLocation.accuracy)} m
                 </div>
               )}
+          </div>
+        )}
+
+        {/* Indicador de recorrido activo cuando el inspector está abierto */}
+        {activeTrack && selectedBusiness && !isPickingLocation && (
+          <div className="pointer-events-none absolute bottom-6 left-1/2 z-10 -translate-x-1/2">
+            <div className="rounded-lg border border-pine/30 bg-white/96 px-3 py-1.5 text-xs font-medium text-pine shadow-sm">
+              {activeTrack.status === 'recording' ? 'Grabando GPS' : 'GPS pausado'} ·{' '}
+              <span className="font-mono">{formatDuration(elapsedSeconds)}</span> ·{' '}
+              <span className="font-mono">{formatDistance(activeTrack.distanceMeters)}</span>
             </div>
           </div>
         )}
 
         {!isPickingLocation && (
           <MapFloatingControls
-            activeBusinessCount={activeBusinesses.length}
-            isListOpen={isListOpen}
             hasActiveTrack={Boolean(activeTrack)}
             showCoverageOverlay={showCoverageOverlay}
-            onToggleList={() => setListOpen(!isListOpen)}
             onToggleCoverage={toggleCoverageOverlay}
             onZoomIn={() => mapControllerRef.current?.zoomIn()}
             onZoomOut={() => mapControllerRef.current?.zoomOut()}
@@ -366,30 +372,16 @@ export function MapWorkspacePage({ counts }: MapWorkspacePageProps) {
           />
         )}
 
-        {/* Barra de control del recorrido GPS activo */}
-        {activeTrack && !selectedBusiness && !isListOpen && !isPickingLocation && (
+        {/* Telemetría GPS activa */}
+        {activeTrack && !selectedBusiness && !isPickingLocation && (
           <ActiveTrackBar
             track={activeTrack}
             onCapturePointNow={handleCapturePointNow}
           />
         )}
 
-        {/* Listado consultable y filtrable */}
-        <BusinessListDrawer
-          isOpen={isListOpen && !isPickingLocation}
-          businesses={filteredListBusinesses}
-          totalActiveCount={activeBusinesses.length}
-          selectedBusinessId={selectedBusinessId}
-          selectedStatus={selectedStatus}
-          searchQuery={searchQuery}
-          onSearchChange={setSearchQuery}
-          onSelectBusiness={handleSelectBusinessFromList}
-          onAddBusiness={handleOpenCreateForm}
-          onClose={() => setListOpen(false)}
-        />
-
-        {/* Detalle del establecimiento seleccionado */}
-        {selectedBusiness && !isListOpen && !isPickingLocation && (
+        {/* Inspector lateral del establecimiento seleccionado */}
+        {selectedBusiness && !isPickingLocation && (
           <BusinessDetailSheet
             business={selectedBusiness}
             visits={selectedBusinessVisits}
@@ -401,58 +393,19 @@ export function MapWorkspacePage({ counts }: MapWorkspacePageProps) {
           />
         )}
 
-        {/* Indicador compacto de precisión GPS cuando está activo */}
-        {geolocationStatus === 'active' &&
-          userLocation &&
-          !isListOpen &&
-          !isPickingLocation &&
-          !viewingTrack &&
-          !activeTrack && (
-            <div className="pointer-events-none absolute left-3 top-20 z-10 hidden sm:block">
-              <div className="rounded-xl border border-blue-200 bg-white/92 px-3 py-1.5 text-xs font-medium text-slate-700 shadow-sm backdrop-blur-sm">
-                GPS activo · ±{Math.round(userLocation.accuracy)} m
-              </div>
-            </div>
-          )}
-
-        {/* Mensaje de error o permiso de geolocalización */}
+        {/* Error de geolocalización */}
         {geolocationError && (
-          <div className="pointer-events-none absolute inset-x-3 top-20 z-20 flex justify-center sm:top-18">
+          <div className="pointer-events-none absolute inset-x-3 top-28 z-20 flex justify-center sm:top-16">
             <div
               role="alert"
-              className="pointer-events-auto flex w-full max-w-md items-start gap-2.5 rounded-2xl border border-amber-200 bg-amber-50/95 px-3.5 py-2.5 text-xs text-amber-950 shadow-md backdrop-blur-sm"
+              className="pointer-events-auto flex w-full max-w-md items-start gap-2.5 rounded-lg border border-[#F0D9B5] bg-[#FEF7EC] px-3.5 py-2.5 text-xs text-[#78350F] shadow-sm"
             >
               <span className="flex-1 leading-relaxed">{geolocationError}</span>
               <button
                 type="button"
                 onClick={() => setGeolocationStatus('idle', null)}
                 aria-label="Cerrar aviso de ubicación"
-                className="cursor-pointer rounded-lg p-1 text-amber-800 hover:bg-amber-100"
-              >
-                <CloseIcon />
-              </button>
-            </div>
-          </div>
-        )}
-
-        {/* Aviso no intrusivo */}
-        {phaseNotice && (
-          <div className="pointer-events-none absolute inset-x-3 bottom-24 z-20 flex justify-center sm:bottom-22 sm:justify-end">
-            <div
-              role="status"
-              className="pointer-events-auto flex w-full max-w-sm items-start gap-3 rounded-2xl border border-slate-200 bg-white/95 p-3.5 shadow-xl backdrop-blur-md"
-            >
-              <div className="flex-1">
-                <p className="text-xs font-bold text-slate-900">{phaseNotice.title}</p>
-                <p className="mt-1 text-xs leading-relaxed text-slate-600">
-                  {phaseNotice.message}
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={clearPhaseNotice}
-                aria-label="Cerrar aviso"
-                className="cursor-pointer rounded-lg p-1 text-slate-500 hover:bg-slate-100 hover:text-slate-800"
+                className="rounded p-0.5 hover:bg-[#F7E5C8]"
               >
                 <CloseIcon />
               </button>
@@ -461,7 +414,21 @@ export function MapWorkspacePage({ counts }: MapWorkspacePageProps) {
         )}
       </div>
 
-      {/* Modal de creación y edición */}
+      {/* 2. Establecimientos */}
+      {activeSection === 'businesses' && (
+        <BusinessesDirectoryView onAddBusiness={handleOpenCreateForm} />
+      )}
+
+      {/* 3. Mis recorridos */}
+      {activeSection === 'tracks' && <TracksDirectoryView />}
+
+      {/* 4. Cobertura territorial */}
+      {activeSection === 'coverage' && <TerritorialCoverageView />}
+
+      {/* 5. Configuración */}
+      {activeSection === 'settings' && <SettingsView />}
+
+      {/* Modales transversales */}
       {formMode !== 'closed' && (
         <BusinessFormModal
           key={`${formMode}-${editingBusiness?.id ?? 'new'}`}
@@ -471,7 +438,6 @@ export function MapWorkspacePage({ counts }: MapWorkspacePageProps) {
         />
       )}
 
-      {/* Modal de registro de visita comercial (vincula automáticamente el recorrido activo) */}
       {activeVisitBusiness && (
         <VisitFormModal
           key={`visit-${activeVisitBusiness.id}`}
@@ -482,8 +448,6 @@ export function MapWorkspacePage({ counts }: MapWorkspacePageProps) {
 
       <GpsSettingsModal />
       <StartTrackModal />
-
-      {activeSection === 'tracks' && <TrackHistoryPanel />}
     </main>
   );
 }

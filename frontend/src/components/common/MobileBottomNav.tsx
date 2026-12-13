@@ -1,5 +1,24 @@
-import { MapIcon, RouteIcon } from '@/components/common/Icons';
+import {
+  LayersIcon,
+  MapIcon,
+  RouteIcon,
+  SettingsIcon,
+  StoreIcon,
+} from '@/components/common/Icons';
 import { useMapUiStore } from '@/stores/useMapUiStore';
+import type { AppSection } from '@/types/map';
+
+const MOBILE_ITEMS: {
+  id: AppSection;
+  label: string;
+  icon: (props: { className?: string }) => React.JSX.Element;
+}[] = [
+  { id: 'map', label: 'Mapa', icon: MapIcon },
+  { id: 'businesses', label: 'Negocios', icon: StoreIcon },
+  { id: 'tracks', label: 'Recorridos', icon: RouteIcon },
+  { id: 'coverage', label: 'Cobertura', icon: LayersIcon },
+  { id: 'settings', label: 'Ajustes', icon: SettingsIcon },
+];
 
 export function MobileBottomNav() {
   const activeSection = useMapUiStore((state) => state.activeSection);
@@ -7,34 +26,35 @@ export function MobileBottomNav() {
 
   return (
     <nav
-      className="z-20 grid h-15 shrink-0 grid-cols-2 border-t border-slate-200 bg-white md:hidden"
+      className="z-20 grid h-14 shrink-0 grid-cols-5 border-t border-line bg-white md:hidden"
       aria-label="Navegación móvil"
     >
-      <button
-        type="button"
-        onClick={() => setActiveSection('map')}
-        className={`flex cursor-pointer flex-col items-center justify-center gap-0.5 text-xs font-semibold transition ${
-          activeSection === 'map'
-            ? 'text-blue-700'
-            : 'text-slate-500 hover:text-slate-800'
-        }`}
-      >
-        <MapIcon className="h-5 w-5" />
-        <span>Mapa</span>
-      </button>
+      {MOBILE_ITEMS.map((item) => {
+        const Icon = item.icon;
+        const isActive = activeSection === item.id;
 
-      <button
-        type="button"
-        onClick={() => setActiveSection('tracks')}
-        className={`flex cursor-pointer flex-col items-center justify-center gap-0.5 text-xs font-semibold transition ${
-          activeSection === 'tracks'
-            ? 'text-blue-700'
-            : 'text-slate-500 hover:text-slate-800'
-        }`}
-      >
-        <RouteIcon className="h-5 w-5" />
-        <span>Recorridos</span>
-      </button>
+        return (
+          <button
+            key={item.id}
+            type="button"
+            onClick={() => setActiveSection(item.id)}
+            className={`relative flex flex-col items-center justify-center gap-0.5 text-[10px] transition ${
+              isActive
+                ? 'font-semibold text-petrol'
+                : 'font-medium text-ink-muted hover:text-ink-secondary'
+            }`}
+          >
+            {isActive && (
+              <span
+                aria-hidden="true"
+                className="absolute top-0 left-3 right-3 h-[2px] rounded-b-full bg-petrol"
+              />
+            )}
+            <Icon className="h-[18px] w-[18px]" />
+            <span className="truncate">{item.label}</span>
+          </button>
+        );
+      })}
     </nav>
   );
 }

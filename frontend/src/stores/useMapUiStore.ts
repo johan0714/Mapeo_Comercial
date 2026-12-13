@@ -25,6 +25,7 @@ interface PhaseNotice {
 
 interface MapUiState {
   activeSection: AppSection;
+  sidebarCollapsed: boolean;
   selectedStatus: BusinessStatusFilter;
   activeTileProviderId: string;
   userLocation: UserLocation | null;
@@ -34,6 +35,7 @@ interface MapUiState {
   phaseNotice: PhaseNotice | null;
 
   setActiveSection: (section: AppSection) => void;
+  toggleSidebar: () => void;
   setSelectedStatus: (status: BusinessStatusFilter) => void;
   setActiveTileProviderId: (providerId: string) => void;
   setGeolocationStatus: (status: GeolocationStatus, error?: string | null) => void;
@@ -46,6 +48,7 @@ interface MapUiState {
 
 export const useMapUiStore = create<MapUiState>((set) => ({
   activeSection: 'map',
+  sidebarCollapsed: false,
   selectedStatus: 'all',
   activeTileProviderId: DEFAULT_TILE_PROVIDER_ID,
   userLocation: null,
@@ -55,6 +58,9 @@ export const useMapUiStore = create<MapUiState>((set) => ({
   phaseNotice: null,
 
   setActiveSection: (section) => set({ activeSection: section }),
+
+  toggleSidebar: () =>
+    set((state) => ({ sidebarCollapsed: !state.sidebarCollapsed })),
 
   setSelectedStatus: (status) => set({ selectedStatus: status }),
 

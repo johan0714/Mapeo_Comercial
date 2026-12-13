@@ -34,4 +34,9 @@ export interface MapTileProvider {
   supportsOffline: boolean;
 }
 
-export type AppSection = 'map' | 'tracks';
+export type AppSection =
+  | 'map'
+  | 'businesses'
+  | 'tracks'
+  | 'coverage'
+  | 'settings';

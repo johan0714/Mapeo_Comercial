@@ -52,25 +52,23 @@ export function StartTrackModal() {
 
   return (
     <div
-      className="fixed inset-0 z-30 flex items-end justify-center bg-slate-900/45 p-0 backdrop-blur-[2px] sm:items-center sm:p-4"
+      className="fixed inset-0 z-30 flex items-end justify-center bg-ink/35 p-0 backdrop-blur-[1px] sm:items-center sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="start-track-modal-title"
     >
-      <div className="w-full max-w-md overflow-hidden rounded-t-3xl bg-white shadow-2xl sm:rounded-3xl">
-        <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4">
+      <div className="w-full max-w-md overflow-hidden rounded-t-xl border border-line bg-white shadow-[0_12px_32px_rgba(28,31,34,0.16)] sm:rounded-xl">
+        <div className="flex items-center justify-between border-b border-line bg-canvas px-5 py-3.5">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700">
-              <RouteIcon className="h-5 w-5" />
-            </div>
+            <RouteIcon className="h-[18px] w-[18px] text-pine" />
             <div>
               <h2
                 id="start-track-modal-title"
-                className="text-sm font-bold text-slate-900"
+                className="text-sm font-semibold text-ink"
               >
                 Iniciar recorrido GPS
               </h2>
-              <p className="text-[11px] text-slate-500">
+              <p className="text-[11px] text-ink-muted">
                 Entorno detectado: {PLATFORM_LABELS[capabilities.platform]}
               </p>
             </div>
@@ -80,64 +78,62 @@ export function StartTrackModal() {
             type="button"
             onClick={() => setStartModalOpen(false)}
             aria-label="Cerrar selector de recorrido"
-            className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-xl text-slate-500 hover:bg-slate-100 hover:text-slate-900"
+            className="flex h-7 w-7 items-center justify-center rounded-md text-ink-muted hover:bg-surface hover:text-ink"
           >
             <CloseIcon />
           </button>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4 px-5 py-4">
-          <div className="space-y-2.5">
-            <span className="block text-xs font-bold text-slate-800">
+          <div className="space-y-2">
+            <span className="block text-xs font-semibold text-ink">
               Modalidad de seguimiento
             </span>
 
-            {/* Modo Manual */}
             <button
               type="button"
               onClick={() => setSelectedMode('manual')}
-              className={`w-full cursor-pointer rounded-2xl border p-3.5 text-left transition ${
+              className={`w-full rounded-lg border p-3 text-left transition ${
                 selectedMode === 'manual'
-                  ? 'border-emerald-600 bg-emerald-50/70 ring-1 ring-emerald-500'
-                  : 'border-slate-200 bg-white hover:bg-slate-50'
+                  ? 'border-petrol bg-petrol-soft/60'
+                  : 'border-line bg-white hover:bg-canvas'
               }`}
             >
               <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-slate-900">
+                <span className="text-xs font-semibold text-ink">
                   1. Seguimiento manual (primer plano)
                 </span>
-                <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-semibold text-emerald-800">
+                <span className="rounded bg-pine-soft px-1.5 py-0.5 text-[10px] font-semibold text-pine">
                   Disponible
                 </span>
               </div>
-              <p className="mt-1 text-[11px] leading-relaxed text-slate-600">
+              <p className="mt-1 text-[11px] leading-relaxed text-ink-secondary">
                 Activas, pausas y finalizas el registro mientras la aplicación
-                permanece abierta en pantalla. Funciona en web, Android e iOS.
+                permanece abierta en pantalla.
               </p>
             </button>
 
-            {/* Modo Automático en Segundo Plano (Capacitor) */}
             <button
               type="button"
               disabled={!capabilities.supportsBackgroundTracking}
               onClick={() => setSelectedMode('automatic')}
-              className={`w-full rounded-2xl border p-3.5 text-left transition ${
+              className={`w-full rounded-lg border p-3 text-left transition ${
                 !capabilities.supportsBackgroundTracking
-                  ? 'cursor-not-allowed border-slate-200 bg-slate-50 opacity-80'
+                  ? 'cursor-not-allowed border-line bg-canvas opacity-75'
                   : selectedMode === 'automatic'
-                    ? 'cursor-pointer border-blue-600 bg-blue-50/70 ring-1 ring-blue-500'
-                    : 'cursor-pointer border-slate-200 bg-white hover:bg-slate-50'
+                    ? 'border-petrol bg-petrol-soft/60'
+                    : 'border-line bg-white hover:bg-canvas'
               }`}
             >
               <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-bold text-slate-900">
+                <span className="text-xs font-semibold text-ink">
                   2. Seguimiento automático (segundo plano)
                 </span>
                 <span
-                  className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                  className={`rounded px-1.5 py-0.5 text-[10px] font-semibold ${
                     capabilities.supportsBackgroundTracking
-                      ? 'bg-blue-100 text-blue-800'
-                      : 'bg-amber-100 text-amber-800'
+                      ? 'bg-petrol-soft text-petrol'
+                      : 'bg-surface text-ink-secondary'
                   }`}
                 >
                   {capabilities.supportsBackgroundTracking
@@ -145,27 +141,25 @@ export function StartTrackModal() {
                     : 'Solo Android / iOS'}
                 </span>
               </div>
-              <p className="mt-1 text-[11px] leading-relaxed text-slate-600">
-                Registra tu ruta continuamente con la pantalla apagada mediante
-                servicio nativo en primer plano (notificación persistente en Android /
-                permiso &quot;Siempre&quot; en iOS).
+              <p className="mt-1 text-[11px] leading-relaxed text-ink-secondary">
+                Registra tu ruta continuamente con pantalla apagada mediante
+                servicio nativo de Capacitor.
               </p>
             </button>
 
             {!capabilities.supportsBackgroundTracking && (
-              <div className="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-[11px] leading-relaxed text-amber-950">
+              <div className="rounded-lg border border-line bg-canvas px-3 py-2 text-[11px] leading-relaxed text-ink-secondary">
                 {capabilities.webLimitationMessage}
               </div>
             )}
           </div>
 
-          {/* Nota / Sector */}
           <div>
             <label
               htmlFor="track-notes"
-              className="mb-1 block text-xs font-semibold text-slate-700"
+              className="mb-1 block text-xs font-medium text-ink-secondary"
             >
-              Sector o nota del recorrido (opcional)
+              Nombre o sector del recorrido (opcional)
             </label>
             <input
               id="track-notes"
@@ -173,27 +167,27 @@ export function StartTrackModal() {
               value={notes}
               onChange={(event) => setNotes(event.target.value)}
               placeholder="Ej. Comuna 1 — Calle 52 y Sector Comercial"
-              className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
+              className="h-9 w-full rounded-lg border border-line bg-canvas px-3 text-xs text-ink outline-none focus:border-petrol focus:bg-white"
             />
           </div>
 
-          <p className="text-[11px] text-slate-500">
-            Parámetros activos: cada {config.minIntervalSeconds}s o &gt;
-            {config.minDistanceMeters}m · precisión ≤ {config.maxAccuracyMeters}m.
+          <p className="font-mono text-[11px] text-ink-muted">
+            Captura: cada {config.minIntervalSeconds}s o &gt;
+            {config.minDistanceMeters}m · precisión ≤ {config.maxAccuracyMeters}m
           </p>
 
-          <div className="flex items-center justify-end gap-2 border-t border-slate-200 pt-4">
+          <div className="flex items-center justify-end gap-2 border-t border-line pt-3.5">
             <button
               type="button"
               onClick={() => setStartModalOpen(false)}
-              className="cursor-pointer rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100"
+              className="h-8 rounded-lg border border-line bg-white px-3.5 text-xs font-medium text-ink-secondary hover:bg-surface"
             >
               Cancelar
             </button>
             <button
               type="submit"
               disabled={isStarting}
-              className="cursor-pointer rounded-xl bg-emerald-600 px-5 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-emerald-700 disabled:opacity-60"
+              className="h-8 rounded-lg bg-pine px-4 text-xs font-semibold text-white transition hover:bg-pine-hover disabled:opacity-60"
             >
               {isStarting ? 'Iniciando...' : 'Comenzar recorrido'}
             </button>
