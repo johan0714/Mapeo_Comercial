@@ -31,6 +31,65 @@ export interface UploadedPhotoResponse {
   created_at: string;
 }
 
+export interface RemoteBusinessDto {
+  id: string;
+  name: string;
+  category: string;
+  address: string;
+  phone: string;
+  description: string | null;
+  latitude: number;
+  longitude: number;
+  location_source: 'gps' | 'manual' | 'imported';
+  status: 'pending' | 'visited' | 'verified' | 'to_verify';
+  version: number;
+  created_at: string;
+  updated_at: string;
+  deleted_at: string | null;
+}
+
+export interface RemoteVisitDto {
+  id: string;
+  business_id: string;
+  track_id: string | null;
+  visited_at: string;
+  latitude: number | null;
+  longitude: number | null;
+  notes: string | null;
+  created_at: string;
+  updated_at: string;
+  deleted_at: string | null;
+}
+
+export interface RemoteTrackPointDto {
+  id: string;
+  track_id: string;
+  latitude: number;
+  longitude: number;
+  accuracy_meters: number | null;
+  speed_mps: number | null;
+  altitude_meters: number | null;
+  heading_degrees: number | null;
+  recorded_at: string;
+  created_at: string;
+}
+
+export interface RemoteTrackDto {
+  id: string;
+  mode: 'manual' | 'automatic';
+  status: 'recording' | 'paused' | 'completed';
+  started_at: string;
+  ended_at: string | null;
+  duration_seconds: number;
+  distance_meters: number;
+  point_count: number;
+  notes: string | null;
+  created_at: string;
+  updated_at: string;
+  deleted_at: string | null;
+  points?: RemoteTrackPointDto[];
+}
+
 export class ApiClientError extends Error {
   statusCode: number;
 
@@ -135,4 +194,49 @@ export async function uploadBusinessPhotoApi(params: {
   }
 
   return (await response.json()) as UploadedPhotoResponse;
+}
+
+export async function fetchBusinessesApi(): Promise<RemoteBusinessDto[]> {
+  const { baseUrl } = getApiConfig();
+  const response = await fetch(
+    `${baseUrl}/api/v1/businesses?include_deleted=true`,
+    {
+      method: 'GET',
+      headers: buildAuthHeaders(),
+    },
+  );
+  if (!response.ok) {
+    throw new ApiClientError(await parseErrorMessage(response), response.status);
+  }
+  const data = (await response.json()) as { items: RemoteBusinessDto[] };
+  return data.items ?? [];
+}
+
+export async function fetchVisitsApi(): Promise<RemoteVisitDto[]> {
+  const { baseUrl } = getApiConfig();
+  const response = await fetch(`${baseUrl}/api/v1/visits`, {
+    method: 'GET',
+    headers: buildAuthHeaders(),
+  });
+  if (!response.ok) {
+    throw new ApiClientError(await parseErrorMessage(response), response.status);
+  }
+  const data = (await response.json()) as { items: RemoteVisitDto[] };
+  return data.items ?? [];
+}
+
+export async function fetchTracksWithPointsApi(): Promise<RemoteTrackDto[]> {
+  const { baseUrl } = getApiConfig();
+  const response = await fetch(
+    `${baseUrl}/api/v1/tracks?include_points=true`,
+    {
+      method: 'GET',
+      headers: buildAuthHeaders(),
+    },
+  );
+  if (!response.ok) {
+    throw new ApiClientError(await parseErrorMessage(response), response.status);
+  }
+  const data = (await response.json()) as { items: RemoteTrackDto[] };
+  return data.items ?? [];
 }

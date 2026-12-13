@@ -94,7 +94,7 @@ export function SettingsView() {
 
             <button
               type="button"
-              disabled={!isOnline || isSyncing || summary.totalCount === 0}
+              disabled={!isOnline || isSyncing || !syncConfigured}
               onClick={handleSync}
               className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-petrol px-3.5 text-xs font-semibold text-white transition hover:bg-petrol-hover disabled:cursor-not-allowed disabled:opacity-50"
             >
@@ -102,7 +102,9 @@ export function SettingsView() {
               <span>
                 {isSyncing
                   ? 'Sincronizando...'
-                  : `Sincronizar ahora (${summary.totalCount})`}
+                  : summary.totalCount > 0
+                    ? `Sincronizar ahora (${summary.totalCount})`
+                    : 'Sincronizar con la nube'}
               </span>
             </button>
           </div>
@@ -232,7 +234,7 @@ export function SettingsView() {
                 <div className="flex flex-wrap items-center gap-2">
                   <button
                     type="button"
-                    disabled={!isOnline || isSyncing || summary.totalCount === 0}
+                    disabled={!isOnline || isSyncing || !syncConfigured}
                     onClick={handleSync}
                     className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-petrol px-3.5 text-xs font-semibold text-white transition hover:bg-petrol-hover disabled:cursor-not-allowed disabled:opacity-50"
                   >
@@ -240,7 +242,9 @@ export function SettingsView() {
                     <span>
                       {isSyncing
                         ? 'Sincronizando...'
-                        : `Sincronizar ahora (${summary.totalCount})`}
+                        : summary.totalCount > 0
+                          ? `Sincronizar ahora (${summary.totalCount})`
+                          : 'Sincronizar con la nube'}
                     </span>
                   </button>
                   <button

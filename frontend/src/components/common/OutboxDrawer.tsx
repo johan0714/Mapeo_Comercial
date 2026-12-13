@@ -53,7 +53,7 @@ export function OutboxDrawer() {
   }
 
   const syncConfigured = isApiSyncConfigured();
-  const canSync = isOnline && !isSyncing && summary.totalCount > 0;
+  const canSync = isOnline && !isSyncing && syncConfigured;
   const handleManualSync = () =>
     void syncNow(async () => {
       await Promise.all([
@@ -132,7 +132,9 @@ export function OutboxDrawer() {
             <span>
               {isSyncing
                 ? 'Sincronizando con el servidor...'
-                : `Sincronizar ahora (${summary.totalCount})`}
+                : summary.totalCount > 0
+                  ? `Sincronizar ahora (${summary.totalCount})`
+                  : 'Sincronizar con la nube'}
             </span>
           </button>
 

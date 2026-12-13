@@ -87,19 +87,24 @@ export const useOfflineStore = create<OfflineStoreState>((set, get) => ({
         });
       } else {
         const now = new Date().toISOString();
-        const summaryText =
-          result.syncedCount === 0 && result.failedCount === 0
-            ? 'Todo está sincronizado al día.'
-            : `Sincronizadas: ${result.syncedCount}${
-                result.conflictCount > 0
-                  ? ` · Conflictos resueltos: ${result.conflictCount}`
-                  : ''
-              }${result.failedCount > 0 ? ` · Errores: ${result.failedCount}` : ''}`;
+        const parts: string[] = [];
+        if (result.syncedCount > 0) {
+          parts.push(`Subidas: ${result.syncedCount}`);
+        }
+        parts.push(
+          `En nube: ${result.pulledBusinesses} negocio(s) · ${result.pulledTracks} recorrido(s)`,
+        );
+        if (result.conflictCount > 0) {
+          parts.push(`Conflictos resueltos: ${result.conflictCount}`);
+        }
+        if (result.failedCount > 0) {
+          parts.push(`Errores: ${result.failedCount}`);
+        }
 
         set({
           isSyncing: false,
           lastSyncAt: now,
-          lastSyncMessage: summaryText,
+          lastSyncMessage: parts.join(' · '),
         });
       }
     } catch (error) {
