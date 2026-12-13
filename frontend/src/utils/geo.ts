@@ -111,6 +111,89 @@ export function evaluateGpsSample(
   };
 }
 
+export const GPS_GAP_MIN_SECONDS = 90;
+export const GPS_GAP_WITH_TIME_METERS = 120;
+export const GPS_GAP_ABSOLUTE_METERS = 350;
+
+/**
+ * Determina si entre dos puntos GPS consecutivos hubo un corte de señal
+ * (por ejemplo, al apagar la pantalla del celular en el navegador web).
+ */
+export function isGpsSignalGap(
+  prev: Pick<TrackPoint, 'latitude' | 'longitude' | 'recordedAt'>,
+  next: Pick<TrackPoint, 'latitude' | 'longitude' | 'recordedAt'>,
+): boolean {
+  const distanceMeters = haversineMeters(
+    prev.latitude,
+    prev.longitude,
+    next.latitude,
+    next.longitude,
+  );
+  if (distanceMeters >= GPS_GAP_ABSOLUTE_METERS) {
+    return true;
+  }
+
+  const prevMs = Date.parse(prev.recordedAt);
+  const nextMs = Date.parse(next.recordedAt);
+  if (Number.isFinite(prevMs) && Number.isFinite(nextMs)) {
+    const elapsedSeconds = Math.max(0, (nextMs - prevMs) / 1000);
+    if (
+      elapsedSeconds >= GPS_GAP_MIN_SECONDS &&
+      distanceMeters >= GPS_GAP_WITH_TIME_METERS
+    ) {
+      return true;
+    }
+  }
+
+  return false;
+}
+
+export interface SegmentedTrackPath {
+  continuousSegments: TrackPoint[][];
+  gapJumps: { from: TrackPoint; to: TrackPoint; distanceMeters: number }[];
+}
+
+/**
+ * Separa un recorrido en tramos continuos y saltos por corte de señal para evitar
+ * líneas rectas falsas atravesando manzanas cuando se apaga la pantalla en web.
+ */
+export function splitTrackIntoSegments(
+  points: TrackPoint[],
+): SegmentedTrackPath {
+  if (points.length === 0) {
+    return { continuousSegments: [], gapJumps: [] };
+  }
+
+  const continuousSegments: TrackPoint[][] = [];
+  const gapJumps: { from: TrackPoint; to: TrackPoint; distanceMeters: number }[] = [];
+  let currentSegment: TrackPoint[] = [points[0]];
+
+  for (let i = 1; i < points.length; i += 1) {
+    const prev = points[i - 1];
+    const next = points[i];
+
+    if (isGpsSignalGap(prev, next)) {
+      continuousSegments.push(currentSegment);
+      gapJumps.push({
+        from: prev,
+        to: next,
+        distanceMeters: haversineMeters(
+          prev.latitude,
+          prev.longitude,
+          next.latitude,
+          next.longitude,
+        ),
+      });
+      currentSegment = [next];
+    } else {
+      currentSegment.push(next);
+    }
+  }
+
+  continuousSegments.push(currentSegment);
+  return { continuousSegments, gapJumps };
+}
+
 export function formatDistance(meters: number): string {
   if (!Number.isFinite(meters) || meters <= 0) {
     return '0 m';

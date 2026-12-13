@@ -6,7 +6,11 @@ import {
   SlidersIcon,
   StopIcon,
 } from '@/components/common/Icons';
-import { openNativeLocationSettings } from '@/features/gps/backgroundGpsAdapter';
+import {
+  getGpsPlatformCapabilities,
+  openNativeLocationSettings,
+} from '@/features/gps/backgroundGpsAdapter';
+import { useWakeLock } from '@/hooks/useWakeLock';
 import { useTrackStore } from '@/stores/useTrackStore';
 import type { Track } from '@/types/track';
 import { formatDistance, formatDuration } from '@/utils/geo';
@@ -37,8 +41,12 @@ export function ActiveTrackBar({
   const setSettingsOpen = useTrackStore((state) => state.setSettingsOpen);
 
   const [confirmingFinish, setConfirmingFinish] = useState(false);
+  const [keepScreenAwake, setKeepScreenAwake] = useState(true);
 
   const isRecording = track.status === 'recording';
+  const capabilities = getGpsPlatformCapabilities();
+  const isWebForeground = !capabilities.supportsBackgroundTracking;
+  const wakeLock = useWakeLock(isRecording && isWebForeground && keepScreenAwake);
 
   return (
     <section
@@ -115,15 +123,45 @@ export function ActiveTrackBar({
         </div>
       </div>
 
-      <div className="mt-1.5 flex items-center justify-between text-[10px] text-ink-muted">
+      <div className="mt-1.5 flex flex-wrap items-center justify-between gap-1.5 text-[10px] text-ink-muted">
         <span>
           Cada {config.minIntervalSeconds}s o &gt;{config.minDistanceMeters}m (≤
           {config.maxAccuracyMeters}m)
         </span>
-        {filteredLowAccuracyCount > 0 && (
-          <span>Filtrados: {filteredLowAccuracyCount}</span>
-        )}
+        <div className="flex items-center gap-2">
+          {filteredLowAccuracyCount > 0 && (
+            <span>Filtrados: {filteredLowAccuracyCount}</span>
+          )}
+          {isWebForeground && wakeLock.isSupported && (
+            <button
+              type="button"
+              onClick={() => setKeepScreenAwake((prev) => !prev)}
+              title="Evita que la pantalla se apague automáticamente mientras grabas en el navegador"
+              className={`inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] font-semibold transition ${
+                keepScreenAwake && wakeLock.isActive
+                  ? 'bg-pine-soft text-pine'
+                  : 'bg-surface text-ink-secondary hover:bg-surface-hover'
+              }`}
+            >
+              <span
+                className={`h-1.5 w-1.5 rounded-full ${
+                  keepScreenAwake && wakeLock.isActive
+                    ? 'bg-pine'
+                    : 'bg-ink-muted'
+                }`}
+              />
+              {keepScreenAwake ? 'Pantalla activa' : 'Reposo normal'}
+            </button>
+          )}
+        </div>
       </div>
+
+      {isWebForeground && isRecording && (
+        <p className="mt-1 text-[10px] leading-snug text-ink-muted">
+          En navegador el GPS se pausa si bloqueas el celular; para grabar con
+          pantalla apagada usa la app Android.
+        </p>
+      )}
 
       {!confirmingFinish ? (
         <div className="mt-3 flex items-center gap-1.5">

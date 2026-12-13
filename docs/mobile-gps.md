@@ -91,3 +91,20 @@ npx.cmd cap add ios
 npm.cmd run cap:open:android
 npm.cmd run cap:open:ios
 ```
+
+---
+
+## 5. Compilación automática del APK en GitHub Actions (sin instalar Android Studio)
+
+El workflow [android-apk.yml](../.github/workflows/android-apk.yml) compila `MapaMoto-debug.apk` en la nube con Node 22, JDK 21 y Gradle 9:
+
+1. En tu repositorio de GitHub ir a **Settings → Secrets and variables → Actions → New repository secret** y crear:
+   - `VITE_API_BASE_URL`: URL pública de tu backend en Render (ej. `https://mapa-moto-api.onrender.com`, sin `/` al final).
+   - `VITE_API_AUTH_TOKEN`: el mismo token configurado en `API_AUTH_TOKEN` en Render.
+2. En **Render → `mapa-moto-api` → Environment → `CORS_ORIGINS`**, agregar `https://localhost` separado por coma (Capacitor Android utiliza el origen `https://localhost` por `androidScheme: 'https'`):
+   ```text
+   https://TU-FRONTEND.onrender.com,https://localhost
+   ```
+3. En GitHub ir a la pestaña **Actions → Compilar APK Android (Mapa Moto)** y ejecutar el workflow (o subir cambios en `frontend/`).
+4. Al terminar (~3–4 minutos), descargar el artefacto **`MapaMoto-debug-apk`**, descomprimirlo e instalar `MapaMoto-debug.apk` en el celular Android.
+

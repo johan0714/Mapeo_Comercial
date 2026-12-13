@@ -5,7 +5,7 @@ import { BUSINESS_STATUS_META, type Business } from '@/types/business';
 import type { CityCoverageReport, CoverageLevel } from '@/types/coverage';
 import type { Coordinates } from '@/types/map';
 import type { Track } from '@/types/track';
-import { formatDistance } from '@/utils/geo';
+import { formatDistance, splitTrackIntoSegments } from '@/utils/geo';
 import {
   BARRANCABERMEJA_CENTER,
   BARRANCABERMEJA_DEFAULT_ZOOM,
@@ -369,16 +369,38 @@ export function BarrancabermejaMap({
       if (track.points.length < 2) {
         continue;
       }
-      const latLngs: L.LatLngExpression[] = track.points.map((pt) => [
-        pt.latitude,
-        pt.longitude,
-      ]);
-      L.polyline(latLngs, {
-        color: '#0064D9',
-        weight: 3,
-        opacity: 0.72,
-        interactive: false,
-      }).addTo(layer);
+      const { continuousSegments, gapJumps } = splitTrackIntoSegments(track.points);
+      for (const segment of continuousSegments) {
+        if (segment.length < 2) {
+          continue;
+        }
+        const latLngs: L.LatLngExpression[] = segment.map((pt) => [
+          pt.latitude,
+          pt.longitude,
+        ]);
+        L.polyline(latLngs, {
+          color: '#0064D9',
+          weight: 3,
+          opacity: 0.75,
+          interactive: false,
+        }).addTo(layer);
+      }
+
+      for (const jump of gapJumps) {
+        L.polyline(
+          [
+            [jump.from.latitude, jump.from.longitude],
+            [jump.to.latitude, jump.to.longitude],
+          ],
+          {
+            color: '#788FA6',
+            weight: 2,
+            opacity: 0.6,
+            dashArray: '5 7',
+            interactive: false,
+          },
+        ).addTo(layer);
+      }
     }
   }, [
     showCoverageOverlay,
@@ -412,32 +434,64 @@ export function BarrancabermejaMap({
     }
 
     const { track, isHistorical } = trackToDraw;
-    const latLngs: L.LatLngExpression[] = track.points.map((pt) => [
+    const allLatLngs: L.LatLngExpression[] = track.points.map((pt) => [
       pt.latitude,
       pt.longitude,
     ]);
-
+    const { continuousSegments, gapJumps } = splitTrackIntoSegments(track.points);
     const strokeColor = isHistorical ? '#0064D9' : '#107E3E';
 
-    if (latLngs.length >= 2) {
-      const polyline = L.polyline(latLngs, {
-        color: strokeColor,
-        weight: 4,
-        opacity: 0.88,
-        lineJoin: 'round',
-        lineCap: 'round',
-      }).addTo(layer);
+    if (allLatLngs.length >= 2) {
+      for (const segment of continuousSegments) {
+        if (segment.length < 2) {
+          continue;
+        }
+        const segLatLngs: L.LatLngExpression[] = segment.map((pt) => [
+          pt.latitude,
+          pt.longitude,
+        ]);
+        L.polyline(segLatLngs, {
+          color: strokeColor,
+          weight: 4,
+          opacity: 0.9,
+          lineJoin: 'round',
+          lineCap: 'round',
+        }).addTo(layer);
+      }
+
+      // Saltos por pantalla apagada o pérdida de señal en línea punteada discreta
+      for (const jump of gapJumps) {
+        L.polyline(
+          [
+            [jump.from.latitude, jump.from.longitude],
+            [jump.to.latitude, jump.to.longitude],
+          ],
+          {
+            color: '#788FA6',
+            weight: 2.5,
+            opacity: 0.8,
+            dashArray: '6 8',
+          },
+        )
+          .bindTooltip(
+            `<div style="font-size:11px;font-weight:600;color:#1D2D3E">Corte de señal GPS</div>
+             <div style="font-size:10px;color:#556B82">Tramo sin puntos intermedios (${formatDistance(jump.distanceMeters)})</div>`,
+            { sticky: true },
+          )
+          .addTo(layer);
+      }
 
       if (isHistorical && lastFittedTrackIdRef.current !== track.id) {
+        const bounds = L.latLngBounds(allLatLngs);
         map.invalidateSize({ animate: false });
         const size = map.getSize();
         if (size.x > 0 && size.y > 0) {
-          map.fitBounds(polyline.getBounds(), { padding: [56, 56], maxZoom: 17 });
+          map.fitBounds(bounds, { padding: [56, 56], maxZoom: 17 });
           lastFittedTrackIdRef.current = track.id;
         } else {
           window.requestAnimationFrame(() => {
             map.invalidateSize({ animate: false });
-            map.fitBounds(polyline.getBounds(), { padding: [56, 56], maxZoom: 17, animate: false });
+            map.fitBounds(bounds, { padding: [56, 56], maxZoom: 17, animate: false });
             lastFittedTrackIdRef.current = track.id;
           });
         }
@@ -446,17 +500,17 @@ export function BarrancabermejaMap({
       map.invalidateSize({ animate: false });
       const size = map.getSize();
       if (size.x > 0 && size.y > 0) {
-        map.flyTo(latLngs[0], 17, { duration: 0.7 });
+        map.flyTo(allLatLngs[0], 17, { duration: 0.7 });
       } else {
         window.requestAnimationFrame(() => {
           map.invalidateSize({ animate: false });
-          map.setView(latLngs[0], 17, { animate: false });
+          map.setView(allLatLngs[0], 17, { animate: false });
         });
       }
       lastFittedTrackIdRef.current = track.id;
     }
 
-    L.circleMarker(latLngs[0], {
+    L.circleMarker(allLatLngs[0], {
       radius: 6,
       color: '#ffffff',
       weight: 2,
@@ -466,8 +520,8 @@ export function BarrancabermejaMap({
       .bindTooltip('Inicio del recorrido', { direction: 'top' })
       .addTo(layer);
 
-    if (latLngs.length >= 2) {
-      const last = latLngs[latLngs.length - 1];
+    if (allLatLngs.length >= 2) {
+      const last = allLatLngs[allLatLngs.length - 1];
       L.circleMarker(last, {
         radius: 5.5,
         color: '#ffffff',

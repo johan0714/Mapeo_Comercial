@@ -9,7 +9,7 @@ import type {
   SectorCoverageSummary,
 } from '@/types/coverage';
 import type { Track, TrackPoint } from '@/types/track';
-import { haversineMeters } from '@/utils/geo';
+import { haversineMeters, isGpsSignalGap } from '@/utils/geo';
 
 /**
  * Sectores urbanos de referencia de Barrancabermeja, Santander (Comunas 1 a 7).
@@ -175,17 +175,18 @@ export function computeCityCoverage(
 
     for (let i = 0; i < validPoints.length; i += 1) {
       const pt = validPoints[i];
+      const prevPoint = i > 0 ? validPoints[i - 1] : null;
       const segmentMeters =
-        i > 0
+        prevPoint && !isGpsSignalGap(prevPoint, pt)
           ? haversineMeters(
-              validPoints[i - 1].latitude,
-              validPoints[i - 1].longitude,
+              prevPoint.latitude,
+              prevPoint.longitude,
               pt.latitude,
               pt.longitude,
             )
           : 0;
 
-      // Evita sumar saltos GPS irreales (> 500 m entre dos lecturas consecutivas)
+      // Excluye saltos por pérdida de señal o pantalla apagada del cálculo de cobertura
       const safeSegment = segmentMeters <= 500 ? segmentMeters : 0;
       totalDistanceMeters += safeSegment;
 
