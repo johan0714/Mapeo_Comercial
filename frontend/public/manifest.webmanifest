@@ -1,0 +1,10 @@
+{
+  "name": "Mapa Comercial de Repuestos para Motos",
+  "short_name": "Mapa Moto",
+  "description": "Registro comercial de establecimientos de repuestos para motos, visitas y recorridos GPS en Barrancabermeja, Santander.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#0f172a",
+  "lang": "es-CO"
+}
