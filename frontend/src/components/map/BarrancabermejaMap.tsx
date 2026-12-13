@@ -47,25 +47,25 @@ const COVERAGE_STYLES: Record<
 > = {
   explored: {
     label: 'Explorado',
-    sectorColor: '#0D7A5F',
+    sectorColor: '#107E3E',
     sectorFillOpacity: 0.12,
-    cellColor: '#0D7A5F',
+    cellColor: '#107E3E',
     cellFillOpacity: 0.34,
   },
   partial: {
     label: 'Parcialmente explorado',
-    sectorColor: '#B45309',
+    sectorColor: '#C86400',
     sectorFillOpacity: 0.09,
     sectorDash: '5 4',
-    cellColor: '#B45309',
+    cellColor: '#C86400',
     cellFillOpacity: 0.24,
   },
   pending: {
     label: 'Pendiente por explorar',
-    sectorColor: '#6C757D',
+    sectorColor: '#556B82',
     sectorFillOpacity: 0.06,
     sectorDash: '3 5',
-    cellColor: '#868E96',
+    cellColor: '#788FA6',
     cellFillOpacity: 0.14,
   },
 };
@@ -350,7 +350,7 @@ export function BarrancabermejaMap({
         pt.longitude,
       ]);
       L.polyline(latLngs, {
-        color: '#0F4C5C',
+        color: '#0064D9',
         weight: 3,
         opacity: 0.72,
         interactive: false,
@@ -393,7 +393,7 @@ export function BarrancabermejaMap({
       pt.longitude,
     ]);
 
-    const strokeColor = isHistorical ? '#0F4C5C' : '#0D7A5F';
+    const strokeColor = isHistorical ? '#0064D9' : '#107E3E';
 
     if (latLngs.length >= 2) {
       const polyline = L.polyline(latLngs, {
@@ -436,7 +436,7 @@ export function BarrancabermejaMap({
       radius: 6,
       color: '#ffffff',
       weight: 2,
-      fillColor: '#0D7A5F',
+      fillColor: '#107E3E',
       fillOpacity: 1,
     })
       .bindTooltip('Inicio del recorrido', { direction: 'top' })
@@ -448,7 +448,7 @@ export function BarrancabermejaMap({
         radius: 5.5,
         color: '#ffffff',
         weight: 2,
-        fillColor: isHistorical ? '#1C1F22' : '#0D7A5F',
+        fillColor: isHistorical ? '#1D2D3E' : '#107E3E',
         fillOpacity: 1,
       })
         .bindTooltip(isHistorical ? 'Fin del recorrido' : 'Último punto GPS', {
@@ -477,8 +477,8 @@ export function BarrancabermejaMap({
       });
 
       marker.bindTooltip(
-        `<div style="font-size:12px;font-weight:600;color:#1C1F22">${escapeHtml(business.name)}</div>
-         <div style="font-size:11px;color:#5A626A">${escapeHtml(business.category)} · ${escapeHtml(meta.label)}</div>`,
+        `<div style="font-size:12px;font-weight:600;color:#1D2D3E">${escapeHtml(business.name)}</div>
+         <div style="font-size:11px;color:#556B82">${escapeHtml(business.category)} · ${escapeHtml(meta.label)}</div>`,
         {
           direction: 'top',
           opacity: 0.98,
@@ -540,9 +540,9 @@ export function BarrancabermejaMap({
     if (Number.isFinite(userLocation.accuracy) && userLocation.accuracy > 0) {
       L.circle(latLng, {
         radius: Math.min(userLocation.accuracy, 500),
-        color: '#0D7A5F',
+        color: '#0064D9',
         weight: 1.25,
-        fillColor: '#0D7A5F',
+        fillColor: '#0064D9',
         fillOpacity: 0.1,
         interactive: false,
       }).addTo(layer);
@@ -553,7 +553,7 @@ export function BarrancabermejaMap({
       zIndexOffset: 1000,
     })
       .bindPopup(
-        `<div style="font-size:12px;line-height:1.45;color:#1C1F22">
+        `<div style="font-size:12px;line-height:1.45;color:#1D2D3E">
           <strong>Ubicación actual</strong><br/>
           <span style="font-family:monospace">${userLocation.lat.toFixed(5)}, ${userLocation.lng.toFixed(5)}</span><br/>
           Precisión: ±${Math.round(userLocation.accuracy)} m

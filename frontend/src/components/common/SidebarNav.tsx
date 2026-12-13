@@ -71,7 +71,7 @@ export function SidebarNav({
   return (
     <aside
       aria-label="Navegación lateral"
-      className={`z-20 hidden shrink-0 flex-col border-r border-line bg-canvas transition-[width] duration-200 md:flex ${
+      className={`z-20 hidden shrink-0 flex-col border-r border-line bg-white shadow-[1px_0_4px_rgba(29,45,62,0.04)] transition-[width] duration-200 md:flex ${
         collapsed ? 'w-[64px]' : 'w-[244px]'
       }`}
     >
@@ -96,7 +96,7 @@ export function SidebarNav({
           onClick={toggleSidebar}
           aria-label={collapsed ? 'Expandir navegación' : 'Contraer navegación'}
           title={collapsed ? 'Expandir menú' : 'Contraer menú'}
-          className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-ink-secondary transition hover:bg-surface hover:text-ink"
+          className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-ink-secondary transition hover:bg-canvas hover:text-ink"
         >
           {collapsed ? (
             <ChevronRightIcon className="h-4 w-4" />
@@ -107,7 +107,7 @@ export function SidebarNav({
       </div>
 
       {/* Lista principal de secciones */}
-      <nav className="flex-1 space-y-0.5 px-2 py-3" aria-label="Secciones principales">
+      <nav className="flex-1 space-y-1 px-2.5 py-3" aria-label="Secciones principales">
         {navItems.map((item) => {
           const Icon = item.icon;
           const isActive = activeSection === item.id;
@@ -123,10 +123,10 @@ export function SidebarNav({
               } ${
                 isActive
                   ? 'bg-petrol-soft font-semibold text-petrol'
-                  : 'font-medium text-ink-secondary hover:bg-surface hover:text-ink'
+                  : 'font-medium text-ink-secondary hover:bg-canvas hover:text-ink'
               }`}
             >
-              {/* Indicador lateral sobrio de sección activa */}
+              {/* Indicador lateral Horizon de sección activa */}
               {isActive && (
                 <span
                   aria-hidden="true"
@@ -155,8 +155,10 @@ export function SidebarNav({
                   )}
                   {item.meta !== undefined && (
                     <span
-                      className={`font-mono text-[11px] tabular-nums ${
-                        isActive ? 'text-petrol' : 'text-ink-muted'
+                      className={`rounded-md px-1.5 py-0.5 font-mono text-[11px] tabular-nums ${
+                        isActive
+                          ? 'bg-white/80 font-semibold text-petrol'
+                          : 'text-ink-muted'
                       }`}
                     >
                       {item.meta}
@@ -170,20 +172,20 @@ export function SidebarNav({
       </nav>
 
       {/* Pie discreto: estado de conectividad y cola Outbox */}
-      <div className="border-t border-line p-2.5">
+      <div className="border-t border-line bg-canvas/60 p-2.5">
         <button
           type="button"
           onClick={() => setOutboxOpen(true)}
           aria-label={`Cola Outbox: ${pendingSyncCount} operaciones pendientes`}
           title="Sincronización y cola Outbox"
-          className={`flex w-full items-center rounded-lg px-2.5 py-2 text-xs transition hover:bg-surface ${
+          className={`flex w-full items-center rounded-lg border border-transparent px-2.5 py-2 text-xs transition hover:border-line hover:bg-white ${
             collapsed ? 'justify-center' : 'justify-between'
           }`}
         >
           <span className="flex items-center gap-2 text-ink-secondary">
             <span
               className={`h-2 w-2 shrink-0 rounded-full ${
-                isOnline ? 'bg-pine' : 'bg-[#B45309]'
+                isOnline ? 'bg-pine' : 'bg-[#C86400]'
               }`}
             />
             {!collapsed && (
@@ -196,7 +198,7 @@ export function SidebarNav({
           {!collapsed && (
             <span
               className={`inline-flex items-center gap-1 font-mono text-[11px] tabular-nums ${
-                pendingSyncCount > 0 ? 'font-semibold text-[#92400E]' : 'text-ink-muted'
+                pendingSyncCount > 0 ? 'font-semibold text-[#A04F00]' : 'text-ink-muted'
               }`}
             >
               <CloudSyncIcon className="h-3.5 w-3.5" />

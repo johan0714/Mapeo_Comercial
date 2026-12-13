@@ -4,7 +4,7 @@ interface IconProps {
 
 /**
  * Símbolo propio del sistema: retícula cartográfica + nodo territorial
- * en azul petróleo (#0F4C5C) y punto esmeralda (#0D7A5F).
+ * en azul corporativo Horizon (#0064D9) y punto positivo (#107E3E).
  */
 export function BrandMark({ className = 'h-7 w-7' }: IconProps) {
   return (
@@ -15,21 +15,21 @@ export function BrandMark({ className = 'h-7 w-7' }: IconProps) {
       xmlns="http://www.w3.org/2000/svg"
       aria-hidden="true"
     >
-      <rect width="32" height="32" rx="8" fill="#0F4C5C" />
+      <rect width="32" height="32" rx="8" fill="#0064D9" />
       <path
         d="M8.5 11.5L13.5 9L18.5 11.5L23.5 9V20.5L18.5 23L13.5 20.5L8.5 23V11.5Z"
-        stroke="#F7F7F5"
+        stroke="#FFFFFF"
         strokeWidth="1.5"
         strokeLinejoin="round"
-        opacity="0.72"
+        opacity="0.82"
       />
       <path
         d="M13.5 9V20.5M18.5 11.5V23"
-        stroke="#F7F7F5"
+        stroke="#FFFFFF"
         strokeWidth="1.2"
-        opacity="0.45"
+        opacity="0.48"
       />
-      <circle cx="16" cy="15.5" r="3.4" fill="#0D7A5F" stroke="#F7F7F5" strokeWidth="1.6" />
+      <circle cx="16" cy="15.5" r="3.4" fill="#107E3E" stroke="#FFFFFF" strokeWidth="1.6" />
     </svg>
   );
 }
@@ -159,6 +159,40 @@ export function ChevronRightIcon({ className = 'h-4 w-4' }: IconProps) {
       aria-hidden="true"
     >
       <polyline points="9 18 15 12 9 6" />
+    </svg>
+  );
+}
+
+export function ChevronUpIcon({ className = 'h-4 w-4' }: IconProps) {
+  return (
+    <svg
+      className={className}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.75}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <polyline points="18 15 12 9 6 15" />
+    </svg>
+  );
+}
+
+export function ChevronDownIcon({ className = 'h-4 w-4' }: IconProps) {
+  return (
+    <svg
+      className={className}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.75}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <polyline points="6 9 12 15 18 9" />
     </svg>
   );
 }

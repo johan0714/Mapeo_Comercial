@@ -101,13 +101,13 @@ export function MapFloatingControls({
         </div>
       </div>
 
-      {/* Acciones operativas sobrias en esquina inferior derecha */}
+      {/* Acciones operativas sobrias en esquina inferior derecha (área táctil cómoda para campo) */}
       <div className="pointer-events-none absolute bottom-6 right-3 z-10 flex items-center gap-2">
         {!hasActiveTrack && (
           <button
             type="button"
             onClick={onStartTrack}
-            className="pointer-events-auto inline-flex h-9 items-center gap-2 rounded-lg border border-line bg-white/96 px-3.5 text-xs font-semibold text-ink shadow-[0_2px_10px_rgba(28,31,34,0.08)] backdrop-blur-sm transition hover:border-line-strong hover:bg-canvas"
+            className="pointer-events-auto inline-flex h-10 items-center gap-2 rounded-lg border border-line bg-white/98 px-3.5 text-xs font-semibold text-ink shadow-[0_2px_10px_rgba(29,45,62,0.1)] backdrop-blur-sm transition hover:border-line-strong hover:bg-canvas sm:h-9"
           >
             <RouteIcon className="h-4 w-4 text-pine" />
             <span>Iniciar recorrido</span>
@@ -117,7 +117,7 @@ export function MapFloatingControls({
         <button
           type="button"
           onClick={onAddBusiness}
-          className="pointer-events-auto inline-flex h-9 items-center gap-1.5 rounded-lg bg-petrol px-3.5 text-xs font-semibold text-white shadow-[0_2px_10px_rgba(15,76,92,0.22)] transition hover:bg-petrol-hover"
+          className="pointer-events-auto inline-flex h-10 items-center gap-1.5 rounded-lg bg-petrol px-4 text-xs font-semibold text-white shadow-[0_2px_10px_rgba(0,100,217,0.28)] transition hover:bg-petrol-hover sm:h-9 sm:px-3.5"
         >
           <PlusIcon className="h-4 w-4" />
           <span>Nuevo negocio</span>

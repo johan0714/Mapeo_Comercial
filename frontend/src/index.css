@@ -5,20 +5,21 @@
   --font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  --color-canvas: #F7F7F5;
-  --color-surface: #F0F0EC;
-  --color-surface-hover: #E7E7E1;
-  --color-line: #E3E3DC;
-  --color-line-strong: #CECEC5;
-  --color-ink: #1C1F22;
-  --color-ink-secondary: #5A626A;
-  --color-ink-muted: #868E96;
-  --color-petrol: #0F4C5C;
-  --color-petrol-hover: #0B3A47;
-  --color-petrol-soft: #E8F1F3;
-  --color-pine: #0D7A5F;
-  --color-pine-hover: #0A634D;
-  --color-pine-soft: #E6F4EF;
+  /* Paleta técnica corporativa inspirada en SAP Fiori Horizon */
+  --color-canvas: #F5F6F7;
+  --color-surface: #ECEFF3;
+  --color-surface-hover: #E2E7EE;
+  --color-line: #D9DFE6;
+  --color-line-strong: #BCC6D2;
+  --color-ink: #1D2D3E;
+  --color-ink-secondary: #556B82;
+  --color-ink-muted: #788FA6;
+  --color-petrol: #0064D9;
+  --color-petrol-hover: #0052B4;
+  --color-petrol-soft: #EBF3FE;
+  --color-pine: #107E3E;
+  --color-pine-hover: #0C6531;
+  --color-pine-soft: #EBF7F0;
 }
 
 @layer base {
@@ -50,38 +51,38 @@
 
 .leaflet-container {
   font-family: var(--font-sans);
-  background-color: #EAEAE5;
+  background-color: #E8ECEF;
   z-index: 0;
 }
 
 /* Estilización sobria de controles y tooltips de Leaflet */
 .leaflet-control-attribution {
-  background: rgba(247, 247, 245, 0.88) !important;
-  color: #5A626A !important;
+  background: rgba(255, 255, 255, 0.9) !important;
+  color: #556B82 !important;
   font-size: 10px !important;
   padding: 2px 6px !important;
   border-top-left-radius: 6px;
 }
 
 .leaflet-control-scale-line {
-  background: rgba(255, 255, 255, 0.9) !important;
-  border-color: #5A626A !important;
-  color: #1C1F22 !important;
+  background: rgba(255, 255, 255, 0.92) !important;
+  border-color: #556B82 !important;
+  color: #1D2D3E !important;
   font-size: 10px !important;
   font-family: var(--font-mono);
 }
 
 .leaflet-tooltip {
-  background: rgba(255, 255, 255, 0.97) !important;
-  border: 1px solid #E3E3DC !important;
+  background: rgba(255, 255, 255, 0.98) !important;
+  border: 1px solid #D9DFE6 !important;
   border-radius: 8px !important;
-  color: #1C1F22 !important;
-  box-shadow: 0 4px 12px rgba(28, 31, 34, 0.08) !important;
-  padding: 6px 9px !important;
+  color: #1D2D3E !important;
+  box-shadow: 0 4px 14px rgba(29, 45, 62, 0.1) !important;
+  padding: 6px 10px !important;
 }
 
 .leaflet-tooltip-top::before {
-  border-top-color: #E3E3DC !important;
+  border-top-color: #D9DFE6 !important;
 }
 
 .no-scrollbar {
@@ -104,7 +105,7 @@
   position: absolute;
   inset: -8px;
   border-radius: 9999px;
-  background-color: rgba(13, 122, 95, 0.24);
+  background-color: rgba(0, 100, 217, 0.24);
   animation: gps-pulse 2.2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
 }
 
@@ -112,9 +113,9 @@
   position: absolute;
   inset: 2px;
   border-radius: 9999px;
-  background-color: #0D7A5F;
+  background-color: #0064D9;
   border: 2.5px solid #ffffff;
-  box-shadow: 0 1px 5px rgba(28, 31, 34, 0.32);
+  box-shadow: 0 1px 6px rgba(29, 45, 62, 0.34);
 }
 
 @keyframes gps-pulse {
