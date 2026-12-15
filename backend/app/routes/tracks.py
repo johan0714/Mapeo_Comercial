@@ -37,6 +37,7 @@ def _serialize_track_for_response(track, include_points: bool) -> dict:
         "duration_seconds": track.duration_seconds,
         "distance_meters": float(track.distance_meters),
         "point_count": track.point_count,
+        "color": track.color,
         "notes": track.notes,
         "created_at": track.created_at,
         "updated_at": track.updated_at,

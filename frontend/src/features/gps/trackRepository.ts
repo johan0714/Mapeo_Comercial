@@ -35,6 +35,7 @@ function mapLocalTrack(
     durationSeconds: record.durationSeconds ?? 0,
     distanceMeters: record.distanceMeters,
     pointCount: record.pointCount,
+    color: record.color ?? null,
     notes: record.notes ?? '',
     createdAt: record.createdAt,
     updatedAt: record.updatedAt,
@@ -73,6 +74,7 @@ export async function createTrackOffline(track: Track): Promise<Track> {
     durationSeconds: track.durationSeconds,
     distanceMeters: track.distanceMeters,
     pointCount: track.pointCount,
+    color: track.color,
     notes: track.notes,
     createdAt: track.createdAt,
     updatedAt: track.updatedAt,
@@ -89,6 +91,7 @@ export async function createTrackOffline(track: Track): Promise<Track> {
       mode: track.mode,
       status: track.status,
       startedAt: track.startedAt,
+      color: track.color,
       notes: track.notes,
       createdAt: track.createdAt,
     },
@@ -175,6 +178,34 @@ export async function appendTrackPointOffline(
       await db.outboxOperations.put(outboxEntry);
     },
   );
+}
+
+export async function updateTrackColorOffline(
+  trackId: string,
+  color: string | null,
+): Promise<void> {
+  const now = new Date().toISOString();
+  const outboxEntry: OutboxOperation = {
+    operationId: generateUuid(),
+    entityType: 'track',
+    entityId: trackId,
+    action: 'update',
+    payload: { color },
+    status: 'pending',
+    attempts: 0,
+    lastError: null,
+    createdAt: now,
+    updatedAt: now,
+  };
+
+  await db.transaction('rw', [db.tracks, db.outboxOperations], async () => {
+    await db.tracks.update(trackId, {
+      color,
+      updatedAt: now,
+      syncStatus: 'pending',
+    });
+    await db.outboxOperations.put(outboxEntry);
+  });
 }
 
 export async function updateTrackLifecycleOffline(params: {

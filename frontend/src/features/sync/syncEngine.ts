@@ -183,6 +183,7 @@ async function pullServerDataIntoLocalDb(): Promise<{
             durationSeconds: remote.duration_seconds ?? 0,
             distanceMeters: Number(remote.distance_meters ?? 0),
             pointCount: remote.point_count ?? (remote.points?.length ?? 0),
+            color: remote.color ?? null,
             notes: remote.notes ?? '',
             createdAt: remote.created_at,
             updatedAt: remote.updated_at,

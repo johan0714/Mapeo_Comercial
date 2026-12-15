@@ -83,6 +83,7 @@ export interface RemoteTrackDto {
   duration_seconds: number;
   distance_meters: number;
   point_count: number;
+  color?: string | null;
   notes: string | null;
   created_at: string;
   updated_at: string;

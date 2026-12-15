@@ -41,6 +41,12 @@ class TrackPointSchema(Schema):
     created_at = fields.DateTime(format="iso", required=True)
 
 
+HEX_COLOR_VALIDATOR = validate.Regexp(
+    r"^#[0-9A-Fa-f]{6}$",
+    error="El color debe tener formato hexadecimal #RRGGBB.",
+)
+
+
 class TrackCreateSchema(Schema):
     id = fields.String(validate=validate.Length(min=36, max=36))
     mode = fields.String(
@@ -50,6 +56,9 @@ class TrackCreateSchema(Schema):
         load_default="recording", validate=validate.OneOf(TRACK_STATUS_ENUM)
     )
     started_at = fields.DateTime(format="iso", load_default=None, allow_none=True)
+    color = fields.String(
+        load_default=None, allow_none=True, validate=HEX_COLOR_VALIDATOR
+    )
     notes = fields.String(
         load_default=None, allow_none=True, validate=validate.Length(max=2000)
     )
@@ -60,6 +69,7 @@ class TrackUpdateSchema(Schema):
     ended_at = fields.DateTime(format="iso", allow_none=True)
     duration_seconds = fields.Integer(validate=validate.Range(min=0))
     distance_meters = fields.Float(validate=validate.Range(min=0))
+    color = fields.String(allow_none=True, validate=HEX_COLOR_VALIDATOR)
     notes = fields.String(allow_none=True, validate=validate.Length(max=2000))
     deleted_at = fields.DateTime(format="iso", allow_none=True)
 
@@ -80,6 +90,7 @@ class TrackSummarySchema(Schema):
     duration_seconds = fields.Integer(required=True)
     distance_meters = fields.Float(required=True)
     point_count = fields.Integer(required=True)
+    color = fields.String(allow_none=True)
     notes = fields.String(allow_none=True)
     created_at = fields.DateTime(format="iso", required=True)
     updated_at = fields.DateTime(format="iso", required=True)

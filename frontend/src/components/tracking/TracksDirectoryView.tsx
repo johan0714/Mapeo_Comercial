@@ -10,7 +10,11 @@ import { filterTracksByDateRange } from '@/features/gps/coverageAnalysis';
 import { useCoverageStore } from '@/stores/useCoverageStore';
 import { useMapUiStore } from '@/stores/useMapUiStore';
 import { useTrackStore } from '@/stores/useTrackStore';
-import type { Track } from '@/types/track';
+import {
+  resolveTrackColor,
+  TRACK_COLOR_PRESETS,
+  type Track,
+} from '@/types/track';
 import { formatDistance, formatDuration } from '@/utils/geo';
 
 function formatTrackDate(iso: string): string {
@@ -58,6 +62,7 @@ export function TracksDirectoryView() {
   const setStartModalOpen = useTrackStore((state) => state.setStartModalOpen);
   const setViewingTrackId = useTrackStore((state) => state.setViewingTrackId);
   const setSettingsOpen = useTrackStore((state) => state.setSettingsOpen);
+  const updateTrackColor = useTrackStore((state) => state.updateTrackColor);
 
   const fromDate = useCoverageStore((state) => state.fromDate);
   const toDate = useCoverageStore((state) => state.toDate);
@@ -329,6 +334,7 @@ export function TracksDirectoryView() {
                   <thead>
                     <tr className="border-b border-line bg-canvas text-[11px] font-semibold text-ink-secondary">
                       <th className="px-4 py-2.5">Recorrido</th>
+                      <th className="px-4 py-2.5">Color en mapa</th>
                       <th className="px-4 py-2.5">Fecha</th>
                       <th className="px-4 py-2.5">Modalidad</th>
                       <th className="px-4 py-2.5 text-right">Distancia</th>
@@ -342,6 +348,7 @@ export function TracksDirectoryView() {
                     {filteredTracks.map((track) => {
                       const statusStyle = STATUS_STYLE[track.status];
                       const isViewing = viewingTrackId === track.id;
+                      const trackColor = resolveTrackColor(track.color);
 
                       return (
                         <tr
@@ -351,7 +358,42 @@ export function TracksDirectoryView() {
                           }`}
                         >
                           <td className="px-4 py-3 font-semibold text-ink">
-                            {track.notes || 'Recorrido sin etiqueta'}
+                            <span className="inline-flex items-center gap-2">
+                              <span
+                                className="h-2.5 w-2.5 shrink-0 rounded-full ring-1 ring-black/10"
+                                style={{ backgroundColor: trackColor }}
+                              />
+                              <span>{track.notes || 'Recorrido sin etiqueta'}</span>
+                            </span>
+                          </td>
+                          <td className="px-4 py-3">
+                            <div
+                              className="flex items-center gap-1"
+                              role="group"
+                              aria-label={`Color de ${track.notes || 'recorrido'}`}
+                            >
+                              {TRACK_COLOR_PRESETS.map((preset) => {
+                                const selected =
+                                  trackColor.toLowerCase() === preset.hex.toLowerCase();
+                                return (
+                                  <button
+                                    key={preset.hex}
+                                    type="button"
+                                    onClick={() =>
+                                      void updateTrackColor(track.id, preset.hex)
+                                    }
+                                    title={`${preset.label} — ${preset.description}`}
+                                    aria-label={`Color ${preset.label}`}
+                                    className={`h-4 w-4 rounded-full transition ${
+                                      selected
+                                        ? 'scale-110 ring-2 ring-ink ring-offset-1'
+                                        : 'opacity-70 hover:scale-110 hover:opacity-100'
+                                    }`}
+                                    style={{ backgroundColor: preset.hex }}
+                                  />
+                                );
+                              })}
+                            </div>
                           </td>
                           <td className="px-4 py-3 text-ink-secondary">
                             {formatTrackDate(track.startedAt)}
@@ -399,13 +441,20 @@ export function TracksDirectoryView() {
               <ul className="divide-y divide-line md:hidden">
                 {filteredTracks.map((track) => {
                   const statusStyle = STATUS_STYLE[track.status];
+                  const trackColor = resolveTrackColor(track.color);
 
                   return (
                     <li key={track.id} className="px-4 py-3.5">
                       <div className="flex items-start justify-between gap-2">
                         <div className="min-w-0">
-                          <div className="truncate text-sm font-semibold text-ink">
-                            {track.notes || 'Recorrido sin etiqueta'}
+                          <div className="flex items-center gap-2">
+                            <span
+                              className="h-2.5 w-2.5 shrink-0 rounded-full ring-1 ring-black/10"
+                              style={{ backgroundColor: trackColor }}
+                            />
+                            <span className="truncate text-sm font-semibold text-ink">
+                              {track.notes || 'Recorrido sin etiqueta'}
+                            </span>
                           </div>
                           <div className="mt-0.5 text-[11px] text-ink-muted">
                             {formatTrackDate(track.startedAt)} ·{' '}
@@ -419,6 +468,38 @@ export function TracksDirectoryView() {
                             className={`h-1.5 w-1.5 rounded-full ${statusStyle.dotClass}`}
                           />
                           {statusStyle.label}
+                        </span>
+                      </div>
+
+                      {/* Selector táctil de color del tramo */}
+                      <div className="mt-2.5 flex items-center justify-between gap-2">
+                        <div className="flex items-center gap-2">
+                          {TRACK_COLOR_PRESETS.map((preset) => {
+                            const selected =
+                              trackColor.toLowerCase() === preset.hex.toLowerCase();
+                            return (
+                              <button
+                                key={preset.hex}
+                                type="button"
+                                onClick={() =>
+                                  void updateTrackColor(track.id, preset.hex)
+                                }
+                                title={preset.label}
+                                aria-label={`Color ${preset.label}`}
+                                className={`h-5 w-5 rounded-full transition ${
+                                  selected
+                                    ? 'scale-110 ring-2 ring-ink ring-offset-1'
+                                    : 'opacity-75'
+                                }`}
+                                style={{ backgroundColor: preset.hex }}
+                              />
+                            );
+                          })}
+                        </div>
+                        <span className="text-[10px] font-medium text-ink-muted">
+                          {TRACK_COLOR_PRESETS.find(
+                            (p) => p.hex.toLowerCase() === trackColor.toLowerCase(),
+                          )?.label ?? 'Personalizado'}
                         </span>
                       </div>
 

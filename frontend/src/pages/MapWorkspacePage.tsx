@@ -32,6 +32,7 @@ import { useMapUiStore } from '@/stores/useMapUiStore';
 import { useTrackStore } from '@/stores/useTrackStore';
 import { getVisitsForBusiness, useVisitStore } from '@/stores/useVisitStore';
 import type { Business, BusinessStatusCounts } from '@/types/business';
+import { resolveTrackColor } from '@/types/track';
 import { formatDistance, formatDuration } from '@/utils/geo';
 import { USER_LOCATION_FOCUS_ZOOM } from '@/utils/mapConfig';
 
@@ -267,9 +268,12 @@ export function MapWorkspacePage({ counts }: MapWorkspacePageProps) {
           <div className="pointer-events-none absolute left-3 top-28 z-10 flex max-w-[calc(100%-5rem)] flex-col items-start gap-2 sm:top-16">
             {viewingTrack && !activeTrack && (
               <div className="pointer-events-auto flex items-center gap-2 rounded-lg border border-line bg-white/96 px-3 py-1.5 text-xs font-medium text-ink shadow-[0_2px_10px_rgba(28,31,34,0.06)]">
-                <span className="h-2 w-2 rounded-full bg-petrol" />
+                <span
+                  className="h-2.5 w-2.5 rounded-full ring-1 ring-black/10"
+                  style={{ backgroundColor: resolveTrackColor(viewingTrack.color) }}
+                />
                 <span>
-                  Recorrido: {formatDistance(viewingTrack.distanceMeters)} ·{' '}
+                  {viewingTrack.notes || 'Recorrido'}: {formatDistance(viewingTrack.distanceMeters)} ·{' '}
                   {viewingTrack.pointCount} pts
                 </span>
                 <button

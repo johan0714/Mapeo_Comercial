@@ -3,7 +3,11 @@ import { CloseIcon, RouteIcon } from '@/components/common/Icons';
 import { getGpsPlatformCapabilities } from '@/features/gps/backgroundGpsAdapter';
 import { useMapUiStore } from '@/stores/useMapUiStore';
 import { useTrackStore } from '@/stores/useTrackStore';
-import type { TrackMode } from '@/types/track';
+import {
+  DEFAULT_TRACK_COLOR,
+  TRACK_COLOR_PRESETS,
+  type TrackMode,
+} from '@/types/track';
 
 const PLATFORM_LABELS = {
   android: 'Android nativo (Capacitor)',
@@ -23,6 +27,7 @@ export function StartTrackModal() {
   const [selectedMode, setSelectedMode] = useState<TrackMode>(
     capabilities.supportsBackgroundTracking ? 'automatic' : 'manual',
   );
+  const [selectedColor, setSelectedColor] = useState<string>(DEFAULT_TRACK_COLOR);
   const [notes, setNotes] = useState('');
   const [isStarting, setIsStarting] = useState(false);
 
@@ -41,8 +46,9 @@ export function StartTrackModal() {
 
     setIsStarting(true);
     try {
-      await startTrack(selectedMode, notes);
+      await startTrack(selectedMode, notes, selectedColor);
       setNotes('');
+      setSelectedColor(DEFAULT_TRACK_COLOR);
       setStartModalOpen(false);
       setActiveSection('map');
     } finally {
@@ -169,6 +175,36 @@ export function StartTrackModal() {
               placeholder="Ej. Comuna 1 — Calle 52 y Sector Comercial"
               className="h-9 w-full rounded-lg border border-line bg-canvas px-3 text-xs text-ink outline-none focus:border-petrol focus:bg-white"
             />
+          </div>
+
+          <div>
+            <span className="mb-1.5 block text-xs font-medium text-ink-secondary">
+              Color del tramo en el mapa
+            </span>
+            <div className="grid grid-cols-3 gap-1.5">
+              {TRACK_COLOR_PRESETS.map((preset) => {
+                const isSelected = selectedColor === preset.hex;
+                return (
+                  <button
+                    key={preset.hex}
+                    type="button"
+                    onClick={() => setSelectedColor(preset.hex)}
+                    title={preset.description}
+                    className={`flex items-center gap-2 rounded-lg border px-2.5 py-1.5 text-left text-[11px] transition ${
+                      isSelected
+                        ? 'border-petrol bg-petrol-soft/70 font-semibold text-ink'
+                        : 'border-line bg-white font-medium text-ink-secondary hover:bg-canvas'
+                    }`}
+                  >
+                    <span
+                      className="h-3 w-3 shrink-0 rounded-full ring-1 ring-black/10"
+                      style={{ backgroundColor: preset.hex }}
+                    />
+                    <span className="truncate">{preset.label}</span>
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
           <p className="font-mono text-[11px] text-ink-muted">

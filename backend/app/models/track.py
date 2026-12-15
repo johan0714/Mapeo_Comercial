@@ -51,6 +51,7 @@ class Track(db.Model):
         Numeric(12, 2), nullable=False, default=0.00
     )
     point_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    color: Mapped[str | None] = mapped_column(String(16), nullable=True)
     notes: Mapped[str | None] = mapped_column(Text, nullable=True)
     created_at: Mapped[object] = mapped_column(
         DateTime(timezone=False), nullable=False, default=utc_now

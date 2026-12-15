@@ -80,6 +80,7 @@ CREATE TABLE IF NOT EXISTS tracks (
   duration_seconds INT UNSIGNED NOT NULL DEFAULT 0 COMMENT 'Duración acumulada en segundos',
   distance_meters DECIMAL(12,2) NOT NULL DEFAULT 0.00 COMMENT 'Distancia aproximada en metros',
   point_count INT UNSIGNED NOT NULL DEFAULT 0 COMMENT 'Cantidad de puntos GPS válidos',
+  color VARCHAR(16) NULL COMMENT 'Color hexadecimal opcional (#RRGGBB) para destacar el tramo en el mapa',
   notes TEXT NULL COMMENT 'Notas del recorrido o sector explorado',
   created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
   updated_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3)

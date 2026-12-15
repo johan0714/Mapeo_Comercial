@@ -4,7 +4,7 @@ import { useMapUiStore } from '@/stores/useMapUiStore';
 import { BUSINESS_STATUS_META, type Business } from '@/types/business';
 import type { CityCoverageReport, CoverageLevel } from '@/types/coverage';
 import type { Coordinates } from '@/types/map';
-import type { Track } from '@/types/track';
+import { resolveTrackColor, type Track } from '@/types/track';
 import { formatDistance, splitTrackIntoSegments } from '@/utils/geo';
 import {
   BARRANCABERMEJA_CENTER,
@@ -369,6 +369,7 @@ export function BarrancabermejaMap({
       if (track.points.length < 2) {
         continue;
       }
+      const trackColor = resolveTrackColor(track.color, '#0064D9');
       const { continuousSegments, gapJumps } = splitTrackIntoSegments(track.points);
       for (const segment of continuousSegments) {
         if (segment.length < 2) {
@@ -379,9 +380,9 @@ export function BarrancabermejaMap({
           pt.longitude,
         ]);
         L.polyline(latLngs, {
-          color: '#0064D9',
-          weight: 3,
-          opacity: 0.75,
+          color: trackColor,
+          weight: 3.5,
+          opacity: 0.85,
           interactive: false,
         }).addTo(layer);
       }
@@ -439,7 +440,10 @@ export function BarrancabermejaMap({
       pt.longitude,
     ]);
     const { continuousSegments, gapJumps } = splitTrackIntoSegments(track.points);
-    const strokeColor = isHistorical ? '#0064D9' : '#107E3E';
+    const strokeColor = resolveTrackColor(
+      track.color,
+      isHistorical ? '#0064D9' : '#107E3E',
+    );
 
     if (allLatLngs.length >= 2) {
       for (const segment of continuousSegments) {

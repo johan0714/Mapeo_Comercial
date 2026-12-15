@@ -12,7 +12,11 @@ import {
 } from '@/features/gps/backgroundGpsAdapter';
 import { useWakeLock } from '@/hooks/useWakeLock';
 import { useTrackStore } from '@/stores/useTrackStore';
-import type { Track } from '@/types/track';
+import {
+  resolveTrackColor,
+  TRACK_COLOR_PRESETS,
+  type Track,
+} from '@/types/track';
 import { formatDistance, formatDuration } from '@/utils/geo';
 
 interface ActiveTrackBarProps {
@@ -38,12 +42,14 @@ export function ActiveTrackBar({
   const pauseActiveTrack = useTrackStore((state) => state.pauseActiveTrack);
   const resumeActiveTrack = useTrackStore((state) => state.resumeActiveTrack);
   const finishActiveTrack = useTrackStore((state) => state.finishActiveTrack);
+  const updateTrackColor = useTrackStore((state) => state.updateTrackColor);
   const setSettingsOpen = useTrackStore((state) => state.setSettingsOpen);
 
   const [confirmingFinish, setConfirmingFinish] = useState(false);
   const [keepScreenAwake, setKeepScreenAwake] = useState(true);
 
   const isRecording = track.status === 'recording';
+  const activeColor = resolveTrackColor(track.color, '#107E3E');
   const capabilities = getGpsPlatformCapabilities();
   const isWebForeground = !capabilities.supportsBackgroundTracking;
   const wakeLock = useWakeLock(isRecording && isWebForeground && keepScreenAwake);
@@ -120,6 +126,31 @@ export function ActiveTrackBar({
             {track.pointCount}
           </div>
           <div className="text-[10px] text-ink-muted">Puntos GPS</div>
+        </div>
+      </div>
+
+      {/* Selector rápido de color del tramo en vivo */}
+      <div className="mt-2 flex items-center justify-between gap-2 text-[10px] text-ink-muted">
+        <span>Color del tramo:</span>
+        <div className="flex items-center gap-1.5" role="group" aria-label="Cambiar color del recorrido activo">
+          {TRACK_COLOR_PRESETS.map((preset) => {
+            const selected = activeColor.toLowerCase() === preset.hex.toLowerCase();
+            return (
+              <button
+                key={preset.hex}
+                type="button"
+                onClick={() => void updateTrackColor(track.id, preset.hex)}
+                title={`${preset.label} (${preset.description})`}
+                aria-label={`Asignar color ${preset.label}`}
+                className={`h-4 w-4 rounded-full transition ${
+                  selected
+                    ? 'scale-110 ring-2 ring-ink ring-offset-1'
+                    : 'opacity-80 hover:scale-110 hover:opacity-100'
+                }`}
+                style={{ backgroundColor: preset.hex }}
+              />
+            );
+          })}
         </div>
       </div>
 

@@ -60,6 +60,7 @@ export interface LocalTrackRecord {
   durationSeconds?: number;
   distanceMeters: number;
   pointCount: number;
+  color?: string | null;
   notes?: string;
   createdAt: string;
   updatedAt: string;

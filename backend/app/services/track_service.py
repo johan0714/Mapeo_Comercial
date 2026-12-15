@@ -53,6 +53,7 @@ def create_track(data: dict) -> Track:
         duration_seconds=0,
         distance_meters=0.0,
         point_count=0,
+        color=(data.get("color") or "").strip() or None,
         notes=(data.get("notes") or "").strip() or None,
         created_at=now,
         updated_at=now,
@@ -75,6 +76,9 @@ def update_track(track_id: str, data: dict) -> Track:
         track.duration_seconds = data["duration_seconds"]
     if "distance_meters" in data:
         track.distance_meters = data["distance_meters"]
+    if "color" in data:
+        color_val = data["color"]
+        track.color = color_val.strip() if isinstance(color_val, str) and color_val.strip() else None
     if "notes" in data:
         value = data["notes"]
         track.notes = value.strip() if isinstance(value, str) and value.strip() else None

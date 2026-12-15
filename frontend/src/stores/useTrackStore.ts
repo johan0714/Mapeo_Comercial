@@ -3,6 +3,7 @@ import {
   appendTrackPointOffline,
   createTrackOffline,
   listTracksWithPointsOffline,
+  updateTrackColorOffline,
   updateTrackLifecycleOffline,
 } from '@/features/gps/trackRepository';
 import { useOfflineStore } from '@/stores/useOfflineStore';
@@ -69,7 +70,8 @@ interface TrackStoreState {
   isStartModalOpen: boolean;
 
   hydrateTracksFromDb: () => Promise<void>;
-  startTrack: (mode?: TrackMode, notes?: string) => Promise<Track>;
+  startTrack: (mode?: TrackMode, notes?: string, color?: string | null) => Promise<Track>;
+  updateTrackColor: (trackId: string, color: string | null) => Promise<void>;
   pauseActiveTrack: () => Promise<void>;
   resumeActiveTrack: () => Promise<void>;
   finishActiveTrack: () => Promise<void>;
@@ -138,7 +140,7 @@ export const useTrackStore = create<TrackStoreState>((set, get) => ({
     });
   },
 
-  startTrack: async (mode = 'manual', notes = '') => {
+  startTrack: async (mode = 'manual', notes = '', color = null) => {
     const existingActive = get().tracks.find(
       (track) => track.id === get().activeTrackId && track.status !== 'completed',
     );
@@ -156,6 +158,7 @@ export const useTrackStore = create<TrackStoreState>((set, get) => ({
       durationSeconds: 0,
       distanceMeters: 0,
       pointCount: 0,
+      color,
       notes: notes.trim(),
       createdAt: now,
       updatedAt: now,
@@ -175,6 +178,24 @@ export const useTrackStore = create<TrackStoreState>((set, get) => ({
     }));
     await useOfflineStore.getState().refreshOfflineState();
     return persisted;
+  },
+
+  updateTrackColor: async (trackId, color) => {
+    await updateTrackColorOffline(trackId, color);
+    const now = new Date().toISOString();
+    set((state) => ({
+      tracks: state.tracks.map((item) =>
+        item.id === trackId
+          ? {
+              ...item,
+              color,
+              updatedAt: now,
+              syncStatus: 'pending',
+            }
+          : item,
+      ),
+    }));
+    await useOfflineStore.getState().refreshOfflineState();
   },
 
   pauseActiveTrack: async () => {

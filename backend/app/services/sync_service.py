@@ -218,6 +218,7 @@ def _apply_track_operation(op: dict[str, Any]) -> tuple[str, str, int | None, st
             duration_seconds=int(_pick(payload, "duration_seconds", "durationSeconds", default=0)),
             distance_meters=float(_pick(payload, "distance_meters", "distanceMeters", default=0.0)),
             point_count=int(_pick(payload, "point_count", "pointCount", default=0)),
+            color=(str(_pick(payload, "color", default="") or "").strip() or None),
             notes=(str(_pick(payload, "notes", default="")).strip() or None),
             created_at=parse_iso_utc(_pick(payload, "created_at", "createdAt")) or now,
             updated_at=now,
@@ -244,6 +245,9 @@ def _apply_track_operation(op: dict[str, Any]) -> tuple[str, str, int | None, st
             existing.duration_seconds = int(_pick(payload, "duration_seconds", "durationSeconds"))
         if _pick(payload, "distance_meters", "distanceMeters") is not None:
             existing.distance_meters = float(_pick(payload, "distance_meters", "distanceMeters"))
+        if "color" in payload:
+            raw_color = payload.get("color")
+            existing.color = str(raw_color).strip() if isinstance(raw_color, str) and raw_color.strip() else None
         if _pick(payload, "notes") is not None:
             existing.notes = str(_pick(payload, "notes")).strip() or None
         existing.updated_at = now

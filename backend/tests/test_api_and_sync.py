@@ -360,6 +360,7 @@ def test_sync_large_gps_track_batch_and_replay(client):
                 "mode": "automatic",
                 "status": "recording",
                 "startedAt": "2026-12-14T14:00:00Z",
+                "color": "#C62828",
                 "notes": "Recorrido real Barrancabermeja",
             },
         }
@@ -412,4 +413,5 @@ def test_sync_large_gps_track_batch_and_replay(client):
     assert matched[0]["point_count"] == 150
     assert len(matched[0]["points"]) == 150
     assert matched[0]["distance_meters"] > 2000
+    assert matched[0]["color"] == "#C62828"
 
