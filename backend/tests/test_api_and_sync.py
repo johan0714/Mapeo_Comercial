@@ -333,3 +333,70 @@ def test_normalize_aiven_mysql_ssl_url():
     assert url == "mysql+pymysql://avnadmin:secret@mysql-demo.aivencloud.com:24156/defaultdb?charset=utf8mb4"
     assert "connect_args" in opts
     assert "ssl" in opts["connect_args"]
+
+
+def test_sync_large_gps_track_batch_and_replay(client):
+    track_id = str(uuid.uuid4())
+    operations = [
+        {
+            "operation_id": str(uuid.uuid4()),
+            "entity_type": "track",
+            "entity_id": track_id,
+            "action": "create",
+            "payload": {
+                "mode": "automatic",
+                "status": "recording",
+                "startedAt": "2026-12-14T14:00:00Z",
+                "notes": "Recorrido real Barrancabermeja",
+            },
+        }
+    ]
+    for i in range(150):
+        operations.append(
+            {
+                "operation_id": str(uuid.uuid4()),
+                "entity_type": "track_point",
+                "entity_id": str(uuid.uuid4()),
+                "action": "create",
+                "payload": {
+                    "trackId": track_id,
+                    "latitude": 7.0600 + i * 0.00015,
+                    "longitude": -73.8550 + i * 0.00005,
+                    "accuracy": 8.0,
+                    "recordedAt": f"2026-12-14T14:{(i // 6):02d}:{(i % 6) * 10:02d}Z",
+                },
+            }
+        )
+
+    first = client.post(
+        "/api/v1/sync",
+        headers=AUTH_HEADERS,
+        json={"device_id": "android-apk", "operations": operations},
+    )
+    assert first.status_code == 200
+    body = first.get_json()
+    assert body["applied"] == 151
+    assert body["rejected"] == 0
+
+    # Reenvío idempotente debe marcar todo como duplicado sin fallar
+    replay = client.post(
+        "/api/v1/sync",
+        headers=AUTH_HEADERS,
+        json={"device_id": "android-apk", "operations": operations},
+    )
+    assert replay.status_code == 200
+    assert replay.get_json()["duplicates"] == 151
+
+    # Consulta GET /api/v1/tracks?include_points=true devuelve los 150 puntos completos
+    tracks_resp = client.get(
+        "/api/v1/tracks?include_points=true",
+        headers=AUTH_HEADERS,
+    )
+    assert tracks_resp.status_code == 200
+    items = tracks_resp.get_json()["items"]
+    matched = [t for t in items if t["id"] == track_id]
+    assert len(matched) == 1
+    assert matched[0]["point_count"] == 150
+    assert len(matched[0]["points"]) == 150
+    assert matched[0]["distance_meters"] > 2000
+

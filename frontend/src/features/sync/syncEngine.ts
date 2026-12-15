@@ -24,7 +24,22 @@ export interface SyncRunSummary {
   skippedReason: string | null;
 }
 
+const SYNC_BATCH_SIZE = 100;
+
 let isSyncInFlight = false;
+
+function getOperationPriority(op: OutboxOperation): number {
+  if (op.action === 'create' && (op.entityType === 'business' || op.entityType === 'track')) {
+    return 1;
+  }
+  if (op.entityType === 'track_point') {
+    return 2;
+  }
+  if (op.entityType === 'visit') {
+    return 3;
+  }
+  return 4;
+}
 
 async function markEntitySynced(
   op: OutboxOperation,
@@ -249,13 +264,23 @@ export async function syncPendingOperations(): Promise<SyncRunSummary> {
 
   try {
     const queued = await db.outboxOperations.orderBy('createdAt').toArray();
-    const jsonOps = queued.filter((op) => op.entityType !== 'business_photo');
+    const jsonOps = queued
+      .filter((op) => op.entityType !== 'business_photo')
+      .sort((a, b) => {
+        const prioDiff = getOperationPriority(a) - getOperationPriority(b);
+        if (prioDiff !== 0) {
+          return prioDiff;
+        }
+        return a.createdAt.localeCompare(b.createdAt);
+      });
     const photoOps = queued.filter((op) => op.entityType === 'business_photo');
 
-    // 1. PUSH: Sincroniza operaciones JSON (establecimientos, visitas, recorridos y puntos GPS)
-    if (jsonOps.length > 0) {
-      const response = await postSyncBatch(jsonOps);
-      const opById = new Map(jsonOps.map((op) => [op.operationId, op]));
+    // 1. PUSH: Sincroniza operaciones JSON en lotes de hasta 100 operaciones
+    // (evita el límite de 500 ops del endpoint y timeouts en recorridos largos de campo)
+    for (let offset = 0; offset < jsonOps.length; offset += SYNC_BATCH_SIZE) {
+      const chunk = jsonOps.slice(offset, offset + SYNC_BATCH_SIZE);
+      const response = await postSyncBatch(chunk);
+      const opById = new Map(chunk.map((op) => [op.operationId, op]));
       const now = new Date().toISOString();
 
       await db.transaction(

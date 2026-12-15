@@ -253,16 +253,26 @@ def _apply_track_operation(op: dict[str, Any]) -> tuple[str, str, int | None, st
     return ("rejected", f"Acción no soportada para track: {action}", None, None, {})
 
 
-def _apply_track_point_operation(op: dict[str, Any]) -> tuple[str, str, int | None, str | None, dict]:
+def _apply_track_point_operation(
+    op: dict[str, Any],
+    existing_point_ids: set[str],
+    track_cache: dict[str, Track | None],
+    touched_track_ids: set[str],
+) -> tuple[str, str, int | None, str | None, dict]:
     entity_id = op["entity_id"]
     payload = op["payload"]
     now = utc_now()
 
-    if db.session.get(TrackPoint, entity_id) is not None:
+    if entity_id in existing_point_ids:
         return ("duplicate", "Punto GPS inmutable ya registrado.", None, None, {})
 
     track_id = _pick(payload, "track_id", "trackId")
-    track = db.session.get(Track, track_id) if track_id else None
+    if not track_id:
+        return ("rejected", "Recorrido asociado al punto GPS no existe.", None, None, {"reason": "missing_track"})
+
+    if track_id not in track_cache:
+        track_cache[track_id] = db.session.get(Track, track_id)
+    track = track_cache[track_id]
     if track is None:
         return ("rejected", "Recorrido asociado al punto GPS no existe.", None, None, {"reason": "missing_track"})
 
@@ -279,17 +289,44 @@ def _apply_track_point_operation(op: dict[str, Any]) -> tuple[str, str, int | No
         created_at=now,
     )
     db.session.add(point)
-    db.session.flush()
-    recalculate_track_metrics(track)
-    return ("applied", "Punto GPS sincronizado.", None, format_iso_utc(track.updated_at), {})
+    existing_point_ids.add(entity_id)
+    touched_track_ids.add(track.id)
+    return ("applied", "Punto GPS sincronizado.", None, format_iso_utc(now), {})
 
 
 def process_sync_batch(operations: list[dict[str, Any]]) -> dict[str, Any]:
     """
     Procesa un lote de operaciones de la cola Outbox garantizando idempotencia por operation_id.
+    Optimizado para lotes grandes de puntos GPS (evita N+1 y recalcula métricas una sola vez por recorrido).
     """
     results: list[dict[str, Any]] = []
     counts = {"applied": 0, "duplicate": 0, "conflict_resolved": 0, "rejected": 0}
+
+    # Precarga en una sola consulta los recibos y puntos GPS ya existentes en este lote
+    op_ids = [op["operation_id"] for op in operations]
+    existing_receipts_map: dict[str, SyncReceipt] = {}
+    if op_ids:
+        rows = (
+            db.session.query(SyncReceipt)
+            .filter(SyncReceipt.operation_id.in_(op_ids))
+            .all()
+        )
+        existing_receipts_map = {row.operation_id: row for row in rows}
+
+    point_ids = [
+        op["entity_id"] for op in operations if op.get("entity_type") == "track_point"
+    ]
+    existing_point_ids: set[str] = set()
+    if point_ids:
+        pt_rows = (
+            db.session.query(TrackPoint.id)
+            .filter(TrackPoint.id.in_(point_ids))
+            .all()
+        )
+        existing_point_ids = {row[0] for row in pt_rows}
+
+    track_cache: dict[str, Track | None] = {}
+    touched_track_ids: set[str] = set()
 
     for op in operations:
         operation_id = op["operation_id"]
@@ -297,7 +334,7 @@ def process_sync_batch(operations: list[dict[str, Any]]) -> dict[str, Any]:
         entity_id = op["entity_id"]
         action = op["action"]
 
-        existing_receipt = db.session.get(SyncReceipt, operation_id)
+        existing_receipt = existing_receipts_map.get(operation_id)
         if existing_receipt is not None:
             counts["duplicate"] += 1
             results.append(
@@ -315,24 +352,11 @@ def process_sync_batch(operations: list[dict[str, Any]]) -> dict[str, Any]:
             continue
 
         try:
-            with db.session.begin_nested():
-                if entity_type == "business":
-                    status, message, version, updated_at, summary = _apply_business_operation(op)
-                elif entity_type == "visit":
-                    status, message, version, updated_at, summary = _apply_visit_operation(op)
-                elif entity_type == "track":
-                    status, message, version, updated_at, summary = _apply_track_operation(op)
-                elif entity_type == "track_point":
-                    status, message, version, updated_at, summary = _apply_track_point_operation(op)
-                else:
-                    status, message, version, updated_at, summary = (
-                        "rejected",
-                        "Las fotografías deben sincronizarse por POST /api/v1/businesses/{id}/photos.",
-                        None,
-                        None,
-                        {"reason": "use_multipart_endpoint"},
-                    )
-
+            if entity_type == "track_point":
+                # Ruta rápida sin SAVEPOINT ni recálculo O(N²) por punto
+                status, message, version, updated_at, summary = _apply_track_point_operation(
+                    op, existing_point_ids, track_cache, touched_track_ids
+                )
                 if status != "rejected":
                     now = utc_now()
                     receipt = SyncReceipt(
@@ -346,6 +370,40 @@ def process_sync_batch(operations: list[dict[str, Any]]) -> dict[str, Any]:
                         created_at=now,
                     )
                     db.session.add(receipt)
+                    existing_receipts_map[operation_id] = receipt
+            else:
+                with db.session.begin_nested():
+                    if entity_type == "business":
+                        status, message, version, updated_at, summary = _apply_business_operation(op)
+                    elif entity_type == "visit":
+                        status, message, version, updated_at, summary = _apply_visit_operation(op)
+                    elif entity_type == "track":
+                        status, message, version, updated_at, summary = _apply_track_operation(op)
+                        # Mantener caché sincronizada cuando un recorrido se crea en el mismo lote
+                        track_cache[entity_id] = db.session.get(Track, entity_id)
+                    else:
+                        status, message, version, updated_at, summary = (
+                            "rejected",
+                            "Las fotografías deben sincronizarse por POST /api/v1/businesses/{id}/photos.",
+                            None,
+                            None,
+                            {"reason": "use_multipart_endpoint"},
+                        )
+
+                    if status != "rejected":
+                        now = utc_now()
+                        receipt = SyncReceipt(
+                            operation_id=operation_id,
+                            entity_type=entity_type,
+                            entity_id=entity_id,
+                            action=action,
+                            status=status,
+                            response_summary=summary,
+                            processed_at=now,
+                            created_at=now,
+                        )
+                        db.session.add(receipt)
+                        existing_receipts_map[operation_id] = receipt
         except Exception as exc:
             status = "rejected"
             message = f"Error al procesar operación: {exc}"
@@ -365,6 +423,14 @@ def process_sync_batch(operations: list[dict[str, Any]]) -> dict[str, Any]:
                 "server_updated_at": updated_at,
             }
         )
+
+    # Flush de los puntos nuevos y recálculo de métricas UNA sola vez por recorrido afectado
+    if touched_track_ids:
+        db.session.flush()
+        for tid in touched_track_ids:
+            track = track_cache.get(tid) or db.session.get(Track, tid)
+            if track is not None:
+                recalculate_track_metrics(track)
 
     db.session.commit()
 
