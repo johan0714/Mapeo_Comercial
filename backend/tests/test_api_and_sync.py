@@ -335,6 +335,19 @@ def test_normalize_aiven_mysql_ssl_url():
     assert "ssl" in opts["connect_args"]
 
 
+def test_cors_allows_capacitor_android_origin(client):
+    resp = client.options(
+        "/api/v1/sync",
+        headers={
+            "Origin": "https://localhost",
+            "Access-Control-Request-Method": "POST",
+            "Access-Control-Request-Headers": "authorization,content-type",
+        },
+    )
+    assert resp.status_code == 200
+    assert resp.headers.get("Access-Control-Allow-Origin") == "https://localhost"
+
+
 def test_sync_large_gps_track_batch_and_replay(client):
     track_id = str(uuid.uuid4())
     operations = [

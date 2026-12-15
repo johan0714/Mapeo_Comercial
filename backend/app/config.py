@@ -8,8 +8,19 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 load_dotenv(BASE_DIR / ".env")
 
 
+_CAPACITOR_MOBILE_ORIGINS = (
+    "https://localhost",
+    "capacitor://localhost",
+    "http://localhost",
+)
+
+
 def _parse_cors_origins(raw: str) -> list[str]:
-    return [origin.strip() for origin in raw.split(",") if origin.strip()]
+    origins = [origin.strip().rstrip("/") for origin in raw.split(",") if origin.strip()]
+    for mobile_origin in _CAPACITOR_MOBILE_ORIGINS:
+        if mobile_origin not in origins:
+            origins.append(mobile_origin)
+    return origins
 
 
 def normalize_database_url(raw_url: str) -> tuple[str, dict]:
