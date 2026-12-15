@@ -1,9 +1,9 @@
-import { useMemo, useRef } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { BusinessDetailSheet } from '@/components/businesses/BusinessDetailSheet';
 import { BusinessFormModal } from '@/components/businesses/BusinessFormModal';
 import { BusinessesDirectoryView } from '@/components/businesses/BusinessesDirectoryView';
 import { VisitFormModal } from '@/components/businesses/VisitFormModal';
-import { CloseIcon, MapPinIcon } from '@/components/common/Icons';
+import { CloseIcon, MapPinIcon, NavigationIcon, PlusIcon } from '@/components/common/Icons';
 import {
   BarrancabermejaMap,
   type MapControllerHandle,
@@ -32,9 +32,11 @@ import { useMapUiStore } from '@/stores/useMapUiStore';
 import { useTrackStore } from '@/stores/useTrackStore';
 import { getVisitsForBusiness, useVisitStore } from '@/stores/useVisitStore';
 import type { Business, BusinessStatusCounts } from '@/types/business';
+import type { Coordinates } from '@/types/map';
 import { resolveTrackColor } from '@/types/track';
 import { formatDistance, formatDuration } from '@/utils/geo';
 import { USER_LOCATION_FOCUS_ZOOM } from '@/utils/mapConfig';
+import { openGoogleMapsRoute } from '@/utils/navigation';
 
 interface MapWorkspacePageProps {
   counts: BusinessStatusCounts;
@@ -42,6 +44,8 @@ interface MapWorkspacePageProps {
 
 export function MapWorkspacePage({ counts }: MapWorkspacePageProps) {
   const mapControllerRef = useRef<MapControllerHandle | null>(null);
+  const [isPickingDestination, setIsPickingDestination] = useState(false);
+  const [navigationTarget, setNavigationTarget] = useState<Coordinates | null>(null);
   const { locateNow } = useCurrentLocation();
   const { activeTrack, captureCurrentPointNow } = useManualGpsTracker();
 
@@ -177,7 +181,21 @@ export function MapWorkspacePage({ counts }: MapWorkspacePageProps) {
   };
 
   const handleQuickAddAtLocation = (lat: number, lng: number) => {
+    setNavigationTarget(null);
+    setIsPickingDestination(false);
     openCreateForm({ lat, lng, source: 'manual' });
+  };
+
+  const handleSelectNavigationTarget = (lat: number, lng: number) => {
+    selectBusiness(null);
+    setIsPickingDestination(false);
+    setNavigationTarget({ lat, lng });
+  };
+
+  const handleTogglePickDestination = () => {
+    setNavigationTarget(null);
+    selectBusiness(null);
+    setIsPickingDestination((prev) => !prev);
   };
 
   const handleSelectSearchBusiness = (business: Business) => {
@@ -222,6 +240,7 @@ export function MapWorkspacePage({ counts }: MapWorkspacePageProps) {
               ? { lat: draftLocation.lat, lng: draftLocation.lng }
               : null
           }
+          navigationTarget={navigationTarget}
           activeTrack={activeTrack}
           viewingTrack={viewingTrack}
           showCoverageOverlay={showCoverageOverlay}
@@ -229,21 +248,44 @@ export function MapWorkspacePage({ counts }: MapWorkspacePageProps) {
           coverageTracks={filteredCoverageTracks}
           selectedSectorId={selectedSectorId}
           isPickingLocation={isPickingLocation}
-          onSelectBusiness={selectBusiness}
+          isPickingDestination={isPickingDestination}
+          onSelectBusiness={(id) => {
+            setNavigationTarget(null);
+            setIsPickingDestination(false);
+            selectBusiness(id);
+          }}
           onSelectSector={setSelectedSectorId}
           onPickMapLocation={confirmLocationPick}
           onQuickAddAtLocation={handleQuickAddAtLocation}
+          onSelectNavigationTarget={handleSelectNavigationTarget}
         />
 
-        {!isPickingLocation && (
+        {!isPickingLocation && !isPickingDestination && (
           <MapTopToolbar
             counts={counts}
             businesses={activeBusinesses}
             totalTracks={tracks.length}
             totalDistanceMeters={totalTracksDistanceMeters}
-            showBottomSummary={!selectedBusiness && !activeTrack}
+            showBottomSummary={!selectedBusiness && !activeTrack && !navigationTarget}
             onSelectSearchResult={handleSelectSearchBusiness}
           />
+        )}
+
+        {/* Banner sobrio de selección de destino para ir con Google Maps */}
+        {isPickingDestination && !isPickingLocation && (
+          <div className="pointer-events-none absolute inset-x-3 top-3 z-20 flex justify-center">
+            <div className="pointer-events-auto flex items-center gap-3 rounded-lg border border-petrol bg-petrol px-4 py-2 text-xs font-medium text-white shadow-md">
+              <NavigationIcon className="h-4 w-4 shrink-0" />
+              <span>Toca cualquier punto del mapa para ir con Google Maps</span>
+              <button
+                type="button"
+                onClick={() => setIsPickingDestination(false)}
+                className="rounded-md bg-white/15 px-2.5 py-1 text-xs font-semibold text-white transition hover:bg-white/25"
+              >
+                Cancelar
+              </button>
+            </div>
+          </div>
         )}
 
         {/* Banner sobrio de selección manual de coordenadas */}
@@ -377,7 +419,9 @@ export function MapWorkspacePage({ counts }: MapWorkspacePageProps) {
           <MapFloatingControls
             hasActiveTrack={Boolean(activeTrack)}
             showCoverageOverlay={showCoverageOverlay}
+            isPickingDestination={isPickingDestination}
             onToggleCoverage={toggleCoverageOverlay}
+            onTogglePickDestination={handleTogglePickDestination}
             onZoomIn={() => mapControllerRef.current?.zoomIn()}
             onZoomOut={() => mapControllerRef.current?.zoomOut()}
             onLocateUser={locateNow}
@@ -385,6 +429,60 @@ export function MapWorkspacePage({ counts }: MapWorkspacePageProps) {
             onAddBusiness={handleOpenCreateForm}
             onStartTrack={handleStartTrack}
           />
+        )}
+
+        {/* Tarjeta de punto destino libre en el mapa -> abrir ruta en Google Maps */}
+        {navigationTarget && !selectedBusiness && !isPickingLocation && (
+          <div className="pointer-events-auto absolute inset-x-3 bottom-18 z-20 mx-auto max-w-sm rounded-xl border border-line bg-white p-3.5 shadow-[0_8px_28px_rgba(29,45,62,0.16)] sm:inset-x-auto sm:bottom-9 sm:left-3 sm:w-[340px]">
+            <div className="flex items-start justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-[#C62828]" />
+                <div>
+                  <div className="text-xs font-semibold text-ink">
+                    Punto de destino en el mapa
+                  </div>
+                  <div className="font-mono text-[11px] text-ink-muted">
+                    {navigationTarget.lat.toFixed(5)}, {navigationTarget.lng.toFixed(5)}
+                  </div>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setNavigationTarget(null)}
+                aria-label="Cerrar punto de destino"
+                className="flex h-7 w-7 items-center justify-center rounded-md text-ink-muted hover:bg-canvas hover:text-ink"
+              >
+                <CloseIcon className="h-3.5 w-3.5" />
+              </button>
+            </div>
+
+            <div className="mt-3 flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() =>
+                  openGoogleMapsRoute(navigationTarget.lat, navigationTarget.lng)
+                }
+                className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-lg bg-petrol px-3 text-xs font-semibold text-white transition hover:bg-petrol-hover"
+              >
+                <NavigationIcon className="h-3.5 w-3.5" />
+                <span>Abrir en Google Maps</span>
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  handleQuickAddAtLocation(
+                    navigationTarget.lat,
+                    navigationTarget.lng,
+                  )
+                }
+                title="Registrar establecimiento en este punto"
+                className="inline-flex h-9 items-center justify-center gap-1 rounded-lg border border-line bg-white px-2.5 text-xs font-medium text-ink-secondary transition hover:border-petrol hover:text-petrol"
+              >
+                <PlusIcon className="h-3.5 w-3.5" />
+                <span>Negocio</span>
+              </button>
+            </div>
+          </div>
         )}
 
         {/* Telemetría GPS activa */}

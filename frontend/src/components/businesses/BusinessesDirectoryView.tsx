@@ -5,6 +5,7 @@ import {
   ClipboardCheckIcon,
   EditIcon,
   MapIcon,
+  NavigationIcon,
   PlusIcon,
   SearchIcon,
   StoreIcon,
@@ -26,6 +27,7 @@ import {
   type BusinessStatusFilter,
 } from '@/types/business';
 import { USER_LOCATION_FOCUS_ZOOM } from '@/utils/mapConfig';
+import { openGoogleMapsRoute } from '@/utils/navigation';
 
 interface BusinessesDirectoryViewProps {
   onAddBusiness: () => void;
@@ -372,9 +374,23 @@ export function BusinessesDirectoryView({
                             <div className="flex items-center justify-end gap-1.5">
                               <button
                                 type="button"
+                                onClick={() =>
+                                  openGoogleMapsRoute(
+                                    business.latitude,
+                                    business.longitude,
+                                  )
+                                }
+                                title="Cómo llegar en Google Maps"
+                                className="inline-flex h-7 items-center gap-1 rounded-md border border-line bg-white px-2 text-[11px] font-medium text-petrol transition hover:border-petrol hover:bg-petrol-soft"
+                              >
+                                <NavigationIcon className="h-3.5 w-3.5" />
+                                <span>Ir</span>
+                              </button>
+                              <button
+                                type="button"
                                 onClick={() => handleOpenOnMap(business)}
                                 title="Ver en mapa"
-                                className="inline-flex h-7 items-center gap-1 rounded-md border border-line bg-white px-2.5 text-[11px] font-medium text-petrol transition hover:border-petrol hover:bg-petrol-soft"
+                                className="inline-flex h-7 items-center gap-1 rounded-md border border-line bg-white px-2.5 text-[11px] font-medium text-ink-secondary transition hover:border-petrol hover:text-petrol"
                               >
                                 <MapIcon className="h-3.5 w-3.5" />
                                 <span>Mapa</span>
@@ -441,11 +457,24 @@ export function BusinessesDirectoryView({
                       <div className="mt-3 flex items-center gap-2">
                         <button
                           type="button"
+                          onClick={() =>
+                            openGoogleMapsRoute(
+                              business.latitude,
+                              business.longitude,
+                            )
+                          }
+                          className="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg bg-petrol px-3 text-xs font-semibold text-white"
+                        >
+                          <NavigationIcon className="h-3.5 w-3.5" />
+                          <span>Ir</span>
+                        </button>
+                        <button
+                          type="button"
                           onClick={() => handleOpenOnMap(business)}
                           className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-lg border border-line bg-canvas text-xs font-semibold text-petrol"
                         >
                           <MapIcon className="h-3.5 w-3.5" />
-                          <span>Ver en mapa</span>
+                          <span>Mapa</span>
                         </button>
                         <button
                           type="button"

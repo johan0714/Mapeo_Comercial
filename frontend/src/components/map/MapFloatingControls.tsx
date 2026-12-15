@@ -3,6 +3,7 @@ import {
   CrosshairIcon,
   LayersIcon,
   MinusIcon,
+  NavigationIcon,
   PlusIcon,
   RouteIcon,
 } from '@/components/common/Icons';
@@ -11,7 +12,9 @@ import { useMapUiStore } from '@/stores/useMapUiStore';
 interface MapFloatingControlsProps {
   hasActiveTrack: boolean;
   showCoverageOverlay: boolean;
+  isPickingDestination: boolean;
   onToggleCoverage: () => void;
+  onTogglePickDestination: () => void;
   onZoomIn: () => void;
   onZoomOut: () => void;
   onLocateUser: () => void;
@@ -23,7 +26,9 @@ interface MapFloatingControlsProps {
 export function MapFloatingControls({
   hasActiveTrack,
   showCoverageOverlay,
+  isPickingDestination,
   onToggleCoverage,
+  onTogglePickDestination,
   onZoomIn,
   onZoomOut,
   onLocateUser,
@@ -97,6 +102,20 @@ export function MapFloatingControls({
             }`}
           >
             <LayersIcon className="h-[17px] w-[17px]" />
+          </button>
+
+          <button
+            type="button"
+            onClick={onTogglePickDestination}
+            aria-label="Elegir un punto del mapa para ir con Google Maps"
+            title="Ir a un punto en Google Maps (o mantén presionado en el mapa)"
+            className={`flex h-9 w-9 items-center justify-center transition ${
+              isPickingDestination
+                ? 'bg-petrol text-white hover:bg-petrol-hover'
+                : 'text-ink-secondary hover:bg-canvas hover:text-ink'
+            }`}
+          >
+            <NavigationIcon className="h-[17px] w-[17px]" />
           </button>
         </div>
       </div>

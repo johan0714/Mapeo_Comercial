@@ -6,6 +6,7 @@ import {
   CrosshairIcon,
   EditIcon,
   MapPinIcon,
+  NavigationIcon,
   PhoneIcon,
   StoreIcon,
   TrashIcon,
@@ -16,6 +17,7 @@ import {
   type Business,
 } from '@/types/business';
 import type { Visit } from '@/types/visit';
+import { openGoogleMapsRoute } from '@/utils/navigation';
 
 interface BusinessDetailSheetProps {
   business: Business;
@@ -374,44 +376,57 @@ export function BusinessDetailSheet({
       {/* Pie de acciones operativas (área táctil cómoda en campo) */}
       <div className="shrink-0 border-t border-line bg-white px-4 py-3">
         {!confirmingDelete ? (
-          <div className="flex items-center gap-2">
+          <div className="space-y-2">
             <button
               type="button"
-              onClick={() => onRegisterVisit(business.id)}
-              className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-lg bg-pine px-3 text-xs font-semibold text-white transition hover:bg-pine-hover"
+              onClick={() =>
+                openGoogleMapsRoute(business.latitude, business.longitude)
+              }
+              className="inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-lg border border-petrol/30 bg-petrol-soft px-3 text-xs font-semibold text-petrol transition hover:bg-petrol hover:text-white"
             >
-              <ClipboardCheckIcon className="h-3.5 w-3.5" />
-              <span>Visita</span>
+              <NavigationIcon className="h-3.5 w-3.5" />
+              <span>Cómo llegar (Google Maps)</span>
             </button>
 
-            <button
-              type="button"
-              onClick={() => onEdit(business.id)}
-              className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-lg bg-petrol px-3 text-xs font-semibold text-white transition hover:bg-petrol-hover"
-            >
-              <EditIcon className="h-3.5 w-3.5" />
-              <span>Editar</span>
-            </button>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => onRegisterVisit(business.id)}
+                className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-lg bg-pine px-3 text-xs font-semibold text-white transition hover:bg-pine-hover"
+              >
+                <ClipboardCheckIcon className="h-3.5 w-3.5" />
+                <span>Visita</span>
+              </button>
 
-            <button
-              type="button"
-              onClick={() => onFocusOnMap(business)}
-              title="Centrar en mapa"
-              aria-label="Centrar establecimiento en el mapa"
-              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-line bg-white text-ink-secondary transition hover:bg-canvas hover:text-ink"
-            >
-              <CrosshairIcon className="h-4 w-4" />
-            </button>
+              <button
+                type="button"
+                onClick={() => onEdit(business.id)}
+                className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-lg bg-petrol px-3 text-xs font-semibold text-white transition hover:bg-petrol-hover"
+              >
+                <EditIcon className="h-3.5 w-3.5" />
+                <span>Editar</span>
+              </button>
 
-            <button
-              type="button"
-              onClick={() => setConfirmingDelete(true)}
-              aria-label="Eliminar establecimiento"
-              title="Eliminar establecimiento"
-              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-line bg-white text-ink-secondary transition hover:border-rose-300 hover:bg-rose-50 hover:text-rose-700"
-            >
-              <TrashIcon className="h-4 w-4" />
-            </button>
+              <button
+                type="button"
+                onClick={() => onFocusOnMap(business)}
+                title="Centrar en mapa"
+                aria-label="Centrar establecimiento en el mapa"
+                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-line bg-white text-ink-secondary transition hover:bg-canvas hover:text-ink"
+              >
+                <CrosshairIcon className="h-4 w-4" />
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setConfirmingDelete(true)}
+                aria-label="Eliminar establecimiento"
+                title="Eliminar establecimiento"
+                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-line bg-white text-ink-secondary transition hover:border-rose-300 hover:bg-rose-50 hover:text-rose-700"
+              >
+                <TrashIcon className="h-4 w-4" />
+              </button>
+            </div>
           </div>
         ) : (
           <div className="space-y-2">
