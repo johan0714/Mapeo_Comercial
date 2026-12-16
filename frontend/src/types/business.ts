@@ -71,6 +71,8 @@ export const LOCATION_SOURCE_LABELS: Record<LocationSource, string> = {
   imported: 'Importada',
 };
 
+export const RENTAL_CATEGORY = 'Local en arriendo' as const;
+
 export const BUSINESS_CATEGORIES = [
   'Repuestos generales',
   'Taller y repuestos',
@@ -79,8 +81,14 @@ export const BUSINESS_CATEGORIES = [
   'Eléctricos e iluminación',
   'Accesorios y cascos',
   'Mayorista / Distribuidor',
+  RENTAL_CATEGORY,
   'Otro',
 ] as const;
+
+export function isRentalPropertyCategory(category: string): boolean {
+  const lower = category.trim().toLowerCase();
+  return lower.includes('arriendo') || lower.includes('alquiler');
+}
 
 import type { SyncStatus } from '@/types/offline';
 

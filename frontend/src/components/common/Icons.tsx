@@ -541,3 +541,23 @@ export function NavigationIcon({ className = 'h-4 w-4' }: IconProps) {
     </svg>
   );
 }
+
+export function BuildingForRentIcon({ className = 'h-[18px] w-[18px]' }: IconProps) {
+  return (
+    <svg
+      className={className}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.65}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M3 10.5L12 3l9 7.5" />
+      <path d="M5.5 9.5V20h13V9.5" />
+      <path d="M9.5 20v-5.5h5V20" />
+      <circle cx="12" cy="10.2" r="1.35" />
+    </svg>
+  );
+}

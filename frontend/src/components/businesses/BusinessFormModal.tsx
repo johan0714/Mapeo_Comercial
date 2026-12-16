@@ -2,10 +2,12 @@ import { useEffect, useState, type ChangeEvent } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import {
+  BuildingForRentIcon,
   CameraIcon,
   CloseIcon,
   CrosshairIcon,
   MapPinIcon,
+  StoreIcon,
   TrashIcon,
 } from '@/components/common/Icons';
 import { useBusinessStore } from '@/stores/useBusinessStore';
@@ -15,6 +17,8 @@ import {
   BUSINESS_STATUS_META,
   BUSINESS_STATUS_ORDER,
   LOCATION_SOURCE_LABELS,
+  RENTAL_CATEGORY,
+  isRentalPropertyCategory,
   type Business,
   type BusinessPhoto,
   type LocationSource,
@@ -96,6 +100,8 @@ export function BusinessFormModal({
 
   const currentStatus = watch('status');
   const currentSource = watch('locationSource');
+  const currentCategory = watch('category');
+  const isRental = isRentalPropertyCategory(currentCategory);
 
   // Sincroniza coordenadas elegidas manualmente en el mapa sin perder el resto del formulario
   useEffect(() => {
@@ -281,18 +287,65 @@ export function BusinessFormModal({
           className="flex-1 space-y-4 overflow-y-auto px-5 py-4"
           noValidate
         >
+          {/* Tipo de punto: establecimiento de repuestos vs local en arriendo */}
+          <div>
+            <span className="mb-1.5 block text-xs font-medium text-ink-secondary">
+              Tipo de registro en el mapa
+            </span>
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  if (isRental) {
+                    setValue('category', BUSINESS_CATEGORIES[0], {
+                      shouldValidate: true,
+                    });
+                  }
+                }}
+                className={`flex items-center gap-2 rounded-lg border px-3 py-2 text-left text-xs transition ${
+                  !isRental
+                    ? 'border-petrol bg-petrol-soft font-semibold text-petrol'
+                    : 'border-line bg-white font-medium text-ink-secondary hover:bg-canvas'
+                }`}
+              >
+                <StoreIcon className="h-4 w-4 shrink-0" />
+                <span className="truncate">Repuestos / Taller</span>
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  setValue('category', RENTAL_CATEGORY, {
+                    shouldValidate: true,
+                  })
+                }
+                className={`flex items-center gap-2 rounded-lg border px-3 py-2 text-left text-xs transition ${
+                  isRental
+                    ? 'border-[#0F766E] bg-[#E6F4F1] font-semibold text-[#0F766E]'
+                    : 'border-line bg-white font-medium text-ink-secondary hover:bg-canvas'
+                }`}
+              >
+                <BuildingForRentIcon className="h-4 w-4 shrink-0" />
+                <span className="truncate">Local en arriendo</span>
+              </button>
+            </div>
+          </div>
+
           {/* Nombre comercial */}
           <div>
             <label
               htmlFor="business-name"
               className="mb-1 block text-xs font-medium text-ink-secondary"
             >
-              Nombre comercial *
+              {isRental ? 'Nombre o referencia del local *' : 'Nombre comercial *'}
             </label>
             <input
               id="business-name"
               type="text"
-              placeholder="Ej. Motorepuestos El Petrolero"
+              placeholder={
+                isRental
+                  ? 'Ej. Local esquinero Calle 52 — aprox. 60 m²'
+                  : 'Ej. Motorepuestos El Petrolero'
+              }
               className="h-9 w-full rounded-lg border border-line bg-canvas px-3 text-xs text-ink outline-none transition focus:border-petrol focus:bg-white"
               {...register('name')}
             />

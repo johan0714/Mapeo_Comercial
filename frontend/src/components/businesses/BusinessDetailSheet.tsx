@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import {
+  BuildingForRentIcon,
   CameraIcon,
   ClipboardCheckIcon,
   CloseIcon,
@@ -14,6 +15,7 @@ import {
 import {
   BUSINESS_STATUS_META,
   LOCATION_SOURCE_LABELS,
+  isRentalPropertyCategory,
   type Business,
 } from '@/types/business';
 import type { Visit } from '@/types/visit';
@@ -62,6 +64,7 @@ export function BusinessDetailSheet({
   }, [business.id]);
 
   const shortId = business.id.slice(0, 8).toUpperCase();
+  const isRental = isRentalPropertyCategory(business.category);
 
   return (
     <aside
@@ -72,8 +75,18 @@ export function BusinessDetailSheet({
       <div className="shrink-0 bg-white px-4 pt-3.5">
         <div className="flex items-start justify-between gap-2.5">
           <div className="flex min-w-0 items-start gap-3">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-line bg-canvas text-petrol">
-              <StoreIcon className="h-5 w-5" />
+            <div
+              className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border ${
+                isRental
+                  ? 'border-[#0F766E]/30 bg-[#E6F4F1] text-[#0F766E]'
+                  : 'border-line bg-canvas text-petrol'
+              }`}
+            >
+              {isRental ? (
+                <BuildingForRentIcon className="h-5 w-5" />
+              ) : (
+                <StoreIcon className="h-5 w-5" />
+              )}
             </div>
 
             <div className="min-w-0">

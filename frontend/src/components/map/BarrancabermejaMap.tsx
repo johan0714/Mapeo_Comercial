@@ -1,7 +1,11 @@
 import { useEffect, useRef, type RefObject } from 'react';
 import L from 'leaflet';
 import { useMapUiStore } from '@/stores/useMapUiStore';
-import { BUSINESS_STATUS_META, type Business } from '@/types/business';
+import {
+  BUSINESS_STATUS_META,
+  isRentalPropertyCategory,
+  type Business,
+} from '@/types/business';
 import type { CityCoverageReport, CoverageLevel } from '@/types/coverage';
 import type { Coordinates } from '@/types/map';
 import { resolveTrackColor, type Track } from '@/types/track';
@@ -128,6 +132,34 @@ function createBusinessMarkerIcon(
   category: string,
   isSelected: boolean,
 ): L.DivIcon {
+  const isRental = isRentalPropertyCategory(category);
+
+  // Marcador diferenciado para locales en arriendo: placa cuadrada redondeada verde petróleo (#0F766E)
+  // con ícono de local/casa + indicador de estado en la esquina superior derecha.
+  if (isRental) {
+    const size = isSelected ? 38 : 32;
+    const halo = isSelected
+      ? `<rect x="2" y="2" width="28" height="24" rx="7" fill="#0F766E" opacity="0.22" />`
+      : '';
+
+    return L.divIcon({
+      className: 'business-marker-wrapper',
+      html: `
+        <svg width="${size}" height="${size}" viewBox="0 0 32 36" fill="none" xmlns="http://www.w3.org/2000/svg" style="filter: drop-shadow(0 2px 5px rgba(15,118,110,0.34));">
+          ${halo}
+          <path d="M9 4H23C25.76 4 28 6.24 28 9V21C28 23.76 25.76 26 23 26H19.4L16 33L12.6 26H9C6.24 26 4 23.76 4 21V9C4 6.24 6.24 4 9 4Z" fill="#0F766E" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M10.2 14.2L16 9.4L21.8 14.2" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M11.8 13.6V20.2H20.2V13.6" stroke="#ffffff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+          <rect x="14.5" y="16.4" width="3" height="3.8" rx="0.5" fill="#ffffff"/>
+          <circle cx="26.5" cy="6.5" r="4.2" fill="${colorHex}" stroke="#ffffff" stroke-width="1.7"/>
+        </svg>
+      `,
+      iconSize: [size, size],
+      iconAnchor: [size / 2, size],
+      tooltipAnchor: [0, -size + 6],
+    });
+  }
+
   const size = isSelected ? 36 : 30;
   const ring = isSelected
     ? `<circle cx="16" cy="13.5" r="13.5" fill="${colorHex}" opacity="0.18" />`

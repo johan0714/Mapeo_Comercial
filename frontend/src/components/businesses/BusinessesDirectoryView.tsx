@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import {
+  BuildingForRentIcon,
   ChevronDownIcon,
   ChevronUpIcon,
   ClipboardCheckIcon,
@@ -23,6 +24,7 @@ import {
   BUSINESS_CATEGORIES,
   BUSINESS_STATUS_META,
   BUSINESS_STATUS_ORDER,
+  isRentalPropertyCategory,
   type Business,
   type BusinessStatusFilter,
 } from '@/types/business';
@@ -352,7 +354,14 @@ export function BusinessesDirectoryView({
                             </button>
                           </td>
                           <td className="px-4 py-3 text-ink-secondary">
-                            {business.category}
+                            {isRentalPropertyCategory(business.category) ? (
+                              <span className="inline-flex items-center gap-1 rounded bg-[#E6F4F1] px-2 py-0.5 text-[11px] font-semibold text-[#0F766E]">
+                                <BuildingForRentIcon className="h-3.5 w-3.5" />
+                                <span>{business.category}</span>
+                              </span>
+                            ) : (
+                              business.category
+                            )}
                           </td>
                           <td className="px-4 py-3">
                             <span
@@ -434,9 +443,18 @@ export function BusinessesDirectoryView({
                           <div className="truncate text-sm font-semibold text-ink">
                             {business.name}
                           </div>
-                          <div className="mt-0.5 text-xs text-ink-secondary">
-                            {business.category}
-                            {visitCount > 0 ? ` · ${visitCount} visita(s)` : ''}
+                          <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs text-ink-secondary">
+                            {isRentalPropertyCategory(business.category) ? (
+                              <span className="inline-flex items-center gap-1 rounded bg-[#E6F4F1] px-1.5 py-0.5 text-[10px] font-semibold text-[#0F766E]">
+                                <BuildingForRentIcon className="h-3 w-3" />
+                                {business.category}
+                              </span>
+                            ) : (
+                              <span>{business.category}</span>
+                            )}
+                            {visitCount > 0 ? (
+                              <span>· {visitCount} visita(s)</span>
+                            ) : null}
                           </div>
                           {business.address && (
                             <div className="mt-0.5 truncate text-[11px] text-ink-muted">
