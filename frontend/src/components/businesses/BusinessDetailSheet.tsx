@@ -11,11 +11,13 @@ import {
   PhoneIcon,
   StoreIcon,
   TrashIcon,
+  WrenchIcon,
 } from '@/components/common/Icons';
 import {
   BUSINESS_STATUS_META,
   LOCATION_SOURCE_LABELS,
   isRentalPropertyCategory,
+  isWorkshopOnlyCategory,
   type Business,
 } from '@/types/business';
 import type { Visit } from '@/types/visit';
@@ -65,6 +67,7 @@ export function BusinessDetailSheet({
 
   const shortId = business.id.slice(0, 8).toUpperCase();
   const isRental = isRentalPropertyCategory(business.category);
+  const isWorkshopOnly = isWorkshopOnlyCategory(business.category);
 
   return (
     <aside
@@ -79,11 +82,15 @@ export function BusinessDetailSheet({
               className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border ${
                 isRental
                   ? 'border-[#0F766E]/30 bg-[#E6F4F1] text-[#0F766E]'
-                  : 'border-line bg-canvas text-petrol'
+                  : isWorkshopOnly
+                    ? 'border-[#2B3A4A]/30 bg-[#EBF0F5] text-[#2B3A4A]'
+                    : 'border-line bg-canvas text-petrol'
               }`}
             >
               {isRental ? (
                 <BuildingForRentIcon className="h-5 w-5" />
+              ) : isWorkshopOnly ? (
+                <WrenchIcon className="h-5 w-5" />
               ) : (
                 <StoreIcon className="h-5 w-5" />
               )}

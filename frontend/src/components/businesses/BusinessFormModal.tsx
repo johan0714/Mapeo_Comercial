@@ -9,6 +9,7 @@ import {
   MapPinIcon,
   StoreIcon,
   TrashIcon,
+  WrenchIcon,
 } from '@/components/common/Icons';
 import { useBusinessStore } from '@/stores/useBusinessStore';
 import { useMapUiStore } from '@/stores/useMapUiStore';
@@ -18,7 +19,9 @@ import {
   BUSINESS_STATUS_ORDER,
   LOCATION_SOURCE_LABELS,
   RENTAL_CATEGORY,
+  WORKSHOP_ONLY_CATEGORY,
   isRentalPropertyCategory,
+  isWorkshopOnlyCategory,
   type Business,
   type BusinessPhoto,
   type LocationSource,
@@ -102,6 +105,7 @@ export function BusinessFormModal({
   const currentSource = watch('locationSource');
   const currentCategory = watch('category');
   const isRental = isRentalPropertyCategory(currentCategory);
+  const isWorkshopOnly = isWorkshopOnlyCategory(currentCategory);
 
   // Sincroniza coordenadas elegidas manualmente en el mapa sin perder el resto del formulario
   useEffect(() => {
@@ -287,29 +291,45 @@ export function BusinessFormModal({
           className="flex-1 space-y-4 overflow-y-auto px-5 py-4"
           noValidate
         >
-          {/* Tipo de punto: establecimiento de repuestos vs local en arriendo */}
+          {/* Tipo de punto: Repuestos vs Solo taller vs Local para arrendar */}
           <div>
             <span className="mb-1.5 block text-xs font-medium text-ink-secondary">
               Tipo de registro en el mapa
             </span>
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-3 gap-2">
               <button
                 type="button"
                 onClick={() => {
-                  if (isRental) {
+                  if (isRental || isWorkshopOnly) {
                     setValue('category', BUSINESS_CATEGORIES[0], {
                       shouldValidate: true,
                     });
                   }
                 }}
-                className={`flex items-center gap-2 rounded-lg border px-3 py-2 text-left text-xs transition ${
-                  !isRental
+                className={`flex flex-col items-center justify-center gap-1 rounded-lg border px-2 py-2 text-center text-[11px] transition sm:flex-row sm:gap-1.5 ${
+                  !isRental && !isWorkshopOnly
                     ? 'border-petrol bg-petrol-soft font-semibold text-petrol'
                     : 'border-line bg-white font-medium text-ink-secondary hover:bg-canvas'
                 }`}
               >
                 <StoreIcon className="h-4 w-4 shrink-0" />
-                <span className="truncate">Repuestos / Taller</span>
+                <span className="leading-tight">Repuestos</span>
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  setValue('category', WORKSHOP_ONLY_CATEGORY, {
+                    shouldValidate: true,
+                  })
+                }
+                className={`flex flex-col items-center justify-center gap-1 rounded-lg border px-2 py-2 text-center text-[11px] transition sm:flex-row sm:gap-1.5 ${
+                  isWorkshopOnly
+                    ? 'border-[#2B3A4A] bg-[#EBF0F5] font-semibold text-[#2B3A4A]'
+                    : 'border-line bg-white font-medium text-ink-secondary hover:bg-canvas'
+                }`}
+              >
+                <WrenchIcon className="h-4 w-4 shrink-0" />
+                <span className="leading-tight">Solo taller</span>
               </button>
               <button
                 type="button"
@@ -318,14 +338,14 @@ export function BusinessFormModal({
                     shouldValidate: true,
                   })
                 }
-                className={`flex items-center gap-2 rounded-lg border px-3 py-2 text-left text-xs transition ${
+                className={`flex flex-col items-center justify-center gap-1 rounded-lg border px-2 py-2 text-center text-[11px] transition sm:flex-row sm:gap-1.5 ${
                   isRental
                     ? 'border-[#0F766E] bg-[#E6F4F1] font-semibold text-[#0F766E]'
                     : 'border-line bg-white font-medium text-ink-secondary hover:bg-canvas'
                 }`}
               >
                 <BuildingForRentIcon className="h-4 w-4 shrink-0" />
-                <span className="truncate">Local en arriendo</span>
+                <span className="leading-tight">Local para arrendar</span>
               </button>
             </div>
           </div>
@@ -336,7 +356,11 @@ export function BusinessFormModal({
               htmlFor="business-name"
               className="mb-1 block text-xs font-medium text-ink-secondary"
             >
-              {isRental ? 'Nombre o referencia del local *' : 'Nombre comercial *'}
+              {isRental
+                ? 'Nombre o referencia del local *'
+                : isWorkshopOnly
+                  ? 'Nombre del taller *'
+                  : 'Nombre comercial *'}
             </label>
             <input
               id="business-name"
@@ -344,7 +368,9 @@ export function BusinessFormModal({
               placeholder={
                 isRental
                   ? 'Ej. Local esquinero Calle 52 — aprox. 60 m²'
-                  : 'Ej. Motorepuestos El Petrolero'
+                  : isWorkshopOnly
+                    ? 'Ej. Taller de Motos Don Carlos'
+                    : 'Ej. Motorepuestos El Petrolero'
               }
               className="h-9 w-full rounded-lg border border-line bg-canvas px-3 text-xs text-ink outline-none transition focus:border-petrol focus:bg-white"
               {...register('name')}

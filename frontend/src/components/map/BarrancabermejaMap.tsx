@@ -4,6 +4,7 @@ import { useMapUiStore } from '@/stores/useMapUiStore';
 import {
   BUSINESS_STATUS_META,
   isRentalPropertyCategory,
+  isWorkshopOnlyCategory,
   type Business,
 } from '@/types/business';
 import type { CityCoverageReport, CoverageLevel } from '@/types/coverage';
@@ -133,9 +134,10 @@ function createBusinessMarkerIcon(
   isSelected: boolean,
 ): L.DivIcon {
   const isRental = isRentalPropertyCategory(category);
+  const isWorkshopOnly = isWorkshopOnlyCategory(category);
 
-  // Marcador diferenciado para locales en arriendo: placa cuadrada redondeada verde petróleo (#0F766E)
-  // con ícono de local/casa + indicador de estado en la esquina superior derecha.
+  // 1. Marcador diferenciado para "Local para arrendar": placa cuadrada redondeada verde petróleo (#0F766E)
+  // con ícono de local/casa + punto de estado en la esquina superior derecha.
   if (isRental) {
     const size = isSelected ? 38 : 32;
     const halo = isSelected
@@ -160,6 +162,31 @@ function createBusinessMarkerIcon(
     });
   }
 
+  // 2. Marcador diferenciado para "Solo taller": escudo hexagonal gris acero (#2B3A4A)
+  // con llave inglesa en blanco + punto de estado en la esquina superior derecha.
+  if (isWorkshopOnly) {
+    const size = isSelected ? 38 : 32;
+    const halo = isSelected
+      ? `<circle cx="16" cy="15" r="14" fill="#2B3A4A" opacity="0.22" />`
+      : '';
+
+    return L.divIcon({
+      className: 'business-marker-wrapper',
+      html: `
+        <svg width="${size}" height="${size}" viewBox="0 0 32 36" fill="none" xmlns="http://www.w3.org/2000/svg" style="filter: drop-shadow(0 2px 5px rgba(43,58,74,0.34));">
+          ${halo}
+          <path d="M16 3L27 8.5V19.5L16 33L5 19.5V8.5L16 3Z" fill="#2B3A4A" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M19.8 10.6C18.5 10.1 17 10.4 16 11.4C15.1 12.3 14.8 13.6 15.2 14.8L11.4 18.6C10.9 19.1 10.9 19.9 11.4 20.4C11.9 20.9 12.7 20.9 13.2 20.4L17 16.6C18.2 17 19.5 16.7 20.4 15.8C21.4 14.8 21.7 13.3 21.2 12L19.2 14L17.8 12.6L19.8 10.6Z" fill="#ffffff"/>
+          <circle cx="26.5" cy="6.5" r="4.2" fill="${colorHex}" stroke="#ffffff" stroke-width="1.7"/>
+        </svg>
+      `,
+      iconSize: [size, size],
+      iconAnchor: [size / 2, size],
+      tooltipAnchor: [0, -size + 6],
+    });
+  }
+
+  // 3. Establecimientos de repuestos / refacciones: pin clásico con color de estado y símbolo mecánico
   const size = isSelected ? 36 : 30;
   const ring = isSelected
     ? `<circle cx="16" cy="13.5" r="13.5" fill="${colorHex}" opacity="0.18" />`

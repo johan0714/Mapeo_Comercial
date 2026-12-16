@@ -71,23 +71,33 @@ export const LOCATION_SOURCE_LABELS: Record<LocationSource, string> = {
   imported: 'Importada',
 };
 
-export const RENTAL_CATEGORY = 'Local en arriendo' as const;
+export const WORKSHOP_ONLY_CATEGORY = 'Solo taller' as const;
+export const RENTAL_CATEGORY = 'Local para arrendar' as const;
 
 export const BUSINESS_CATEGORIES = [
   'Repuestos generales',
   'Taller y repuestos',
+  WORKSHOP_ONLY_CATEGORY,
+  RENTAL_CATEGORY,
   'Llantas y frenos',
   'Lubricantes y filtros',
   'Eléctricos e iluminación',
   'Accesorios y cascos',
   'Mayorista / Distribuidor',
-  RENTAL_CATEGORY,
   'Otro',
 ] as const;
 
 export function isRentalPropertyCategory(category: string): boolean {
   const lower = category.trim().toLowerCase();
-  return lower.includes('arriendo') || lower.includes('alquiler');
+  return (
+    lower.includes('arriendo') ||
+    lower.includes('arrendar') ||
+    lower.includes('alquiler')
+  );
+}
+
+export function isWorkshopOnlyCategory(category: string): boolean {
+  return category.trim().toLowerCase() === 'solo taller';
 }
 
 import type { SyncStatus } from '@/types/offline';

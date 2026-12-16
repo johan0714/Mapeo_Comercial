@@ -10,6 +10,7 @@ import {
   PlusIcon,
   SearchIcon,
   StoreIcon,
+  WrenchIcon,
 } from '@/components/common/Icons';
 import {
   filterBusinesses,
@@ -25,6 +26,7 @@ import {
   BUSINESS_STATUS_META,
   BUSINESS_STATUS_ORDER,
   isRentalPropertyCategory,
+  isWorkshopOnlyCategory,
   type Business,
   type BusinessStatusFilter,
 } from '@/types/business';
@@ -359,6 +361,11 @@ export function BusinessesDirectoryView({
                                 <BuildingForRentIcon className="h-3.5 w-3.5" />
                                 <span>{business.category}</span>
                               </span>
+                            ) : isWorkshopOnlyCategory(business.category) ? (
+                              <span className="inline-flex items-center gap-1 rounded bg-[#EBF0F5] px-2 py-0.5 text-[11px] font-semibold text-[#2B3A4A]">
+                                <WrenchIcon className="h-3.5 w-3.5" />
+                                <span>{business.category}</span>
+                              </span>
                             ) : (
                               business.category
                             )}
@@ -447,6 +454,11 @@ export function BusinessesDirectoryView({
                             {isRentalPropertyCategory(business.category) ? (
                               <span className="inline-flex items-center gap-1 rounded bg-[#E6F4F1] px-1.5 py-0.5 text-[10px] font-semibold text-[#0F766E]">
                                 <BuildingForRentIcon className="h-3 w-3" />
+                                {business.category}
+                              </span>
+                            ) : isWorkshopOnlyCategory(business.category) ? (
+                              <span className="inline-flex items-center gap-1 rounded bg-[#EBF0F5] px-1.5 py-0.5 text-[10px] font-semibold text-[#2B3A4A]">
+                                <WrenchIcon className="h-3 w-3" />
                                 {business.category}
                               </span>
                             ) : (
