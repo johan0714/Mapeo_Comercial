@@ -11,7 +11,7 @@ on:
 
 jobs:
   build-android-apk:
-    name: Build MapaMoto Debug APK
+    name: Build MapaMoto APK
     runs-on: ubuntu-latest
 
     steps:
@@ -38,6 +38,21 @@ jobs:
             yes | "$SDK_DIR/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
           fi
 
+      - name: Configurar firma permanente del APK (si los secretos existen)
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | tr -d '\r\n ' | base64 -d > /tmp/mapa-moto-signing.p12
+            keytool -list -keystore /tmp/mapa-moto-signing.p12 -storetype PKCS12 -storepass "$KEYSTORE_PASS" -alias "$KEY_ALIAS" > /dev/null
+            echo "ANDROID_KEYSTORE_PATH=/tmp/mapa-moto-signing.p12" >> "$GITHUB_ENV"
+            echo "Firma permanente verificada correctamente."
+          else
+            echo "ANDROID_KEYSTORE_BASE64 no configurado; se usara firma debug temporal."
+          fi
+
       - name: Instalar dependencias frontend
         working-directory: frontend
         run: npm ci
@@ -55,8 +70,13 @@ jobs:
           mkdir -p android/app/src/main/assets
           npx cap sync android
 
-      - name: Compilar APK Android (Debug instalable)
+      - name: Compilar APK Android (actualizable encima sin desinstalar)
         working-directory: frontend/android
+        env:
+          ANDROID_VERSION_CODE: ${{ github.run_number }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           sed -i 's/\r$//' gradlew
           chmod +x gradlew
@@ -64,11 +84,11 @@ jobs:
 
       - name: Preparar archivo APK
         run: |
-          cp frontend/android/app/build/outputs/apk/debug/app-debug.apk MapaMoto-debug.apk
+          cp frontend/android/app/build/outputs/apk/debug/app-debug.apk "MapaMoto-v1.0.${{ github.run_number }}.apk"
 
-      - name: Publicar artefacto MapaMoto-debug.apk
+      - name: Publicar artefacto MapaMoto-apk
         uses: actions/upload-artifact@v4
         with:
           name: MapaMoto-debug-apk
-          path: MapaMoto-debug.apk
+          path: MapaMoto-v1.0.*.apk
           retention-days: 30

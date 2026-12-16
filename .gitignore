@@ -8,10 +8,14 @@ frontend/dist/
 frontend/dist-ssr/
 *.local
 
-# Variables de entorno (nunca subir credenciales)
+# Variables de entorno y firmas móviles (nunca subir credenciales ni llaves)
 .env
 .env.*
 !.env.example
+local_secrets/
+*.keystore
+*.jks
+*.p12
 
 # Python / Backend
 __pycache__/
